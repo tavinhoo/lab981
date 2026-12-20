@@ -30,13 +30,20 @@ public final class CircularExperiment {
                         series("plane.vy", model::vy, ORANGE))),
                 new MotionGraph.Chart(Text.get("motion.accelerationChart"), List.of(series("plane.ax", model::ax, BLUE),
                         series("plane.ay", model::ay, ORANGE)))),
-                t -> String.join("\n", reading("plane.x", model.x(t), "m"), reading("plane.y", model.y(t), "m"),
-                        reading("plane.vx", model.vx(t), "m/s"), reading("plane.vy", model.vy(t), "m/s"),
-                        reading("plane.ax", model.ax(t), "m/s²"), reading("plane.ay", model.ay(t), "m/s²"),
-                        reading("circular.phase", model.angle(t), "rad"), reading("circular.angularSpeed", Math.abs(model.omega()), "rad/s"),
-                        model.omega() == 0 ? Text.get("circular.noPeriod") : reading("circular.period", model.period(), "s"),
-                        reading("circular.frequency", model.frequency(), "Hz"), reading("circular.speed", model.speed(), "m/s"),
-                        reading("circular.centripetal", model.centripetalAcceleration(), "m/s²")),
+                new Readouts(List.of(reading("circular.speed", t -> model.speed(), "m/s"),
+                                reading("circular.period", t -> model.omega() == 0 ? Double.NaN : model.period(), "s")),
+                        List.of(new ReadingGroup("readings.cycle", List.of(
+                                        reading("circular.speed", t -> model.speed(), "m/s"),
+                                        model.omega() == 0 ? note(t -> Text.get("circular.noPeriod"))
+                                                : reading("circular.period", t -> model.period(), "s"),
+                                        reading("circular.frequency", t -> model.frequency(), "Hz"),
+                                        reading("circular.angularSpeed", t -> Math.abs(model.omega()), "rad/s"),
+                                        reading("circular.centripetal", t -> model.centripetalAcceleration(), "m/s²"))),
+                                new ReadingGroup("readings.instant", List.of(
+                                        reading("circular.phase", model::angle, "rad"),
+                                        reading("readings.x", model::x, "m"), reading("readings.y", model::y, "m"),
+                                        reading("readings.vx", model::vx, "m/s"), reading("readings.vy", model::vy, "m/s"),
+                                        reading("readings.ax", model::ax, "m/s²"), reading("readings.ay", model::ay, "m/s²"))))),
                 model.speed(), Text.get("circular.reason", Text.number(model.radius()), Text.number(Math.abs(model.omega()))),
                 List.of(new Milestone("vertical.initialButton", 0), new Milestone("circular.end", end)));
     }

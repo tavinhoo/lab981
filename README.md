@@ -80,4 +80,4 @@ Later modules will address dynamics, energy and other physics areas.
 
 ## Language
 
-Brazilian Portuguese is the default, including decimal commas (2,5 and 2,5e-3). Set LAB981_LOCALE to en before launching for English and decimal points. Unsupported locale tags fall back to English. In PowerShell use `$env:LAB981_LOCALE = 'en'` and then `mvn javafx:run`.
+Brazilian Portuguese is the default, including decimal commas (2,5 and 2,5e-3). Choose **Idioma / Language** in the catalog navigation to switch immediately between Portuguese and English. The selection is saved for future launches. Return to the catalog before switching languages. To override the saved language at startup, set LAB981_LOCALE to en for English and decimal points, or pt-BR for Portuguese. Unsupported locale tags fall back to English. In PowerShell use `$env:LAB981_LOCALE = 'en'` and then `mvn javafx:run`.

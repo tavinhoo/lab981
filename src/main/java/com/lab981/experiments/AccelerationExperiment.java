@@ -28,15 +28,21 @@ public final class AccelerationExperiment {
                                 series("accelerated.velocity", model::velocity, BLUE)), true),
                         new MotionGraph.Chart(Text.get("motion.accelerationChart"), List.of(
                                 series("accelerated.acceleration", t -> model.acceleration(), ORANGE)), true)),
-                t -> String.join("\n", reading("accelerated.position", model.position(t), "m"),
-                        reading("accelerated.velocity", model.velocity(t), "m/s"),
-                        reading("accelerated.acceleration", model.acceleration(), "m/s²"),
-                        reading("accelerated.avgAcceleration", model.averageAcceleration(t), "m/s²"),
-                        reading("motion.displacement", model.displacement(t), "m"),
-                        reading("motion.distance", model.distance(t), "m"),
-                        reading("accelerated.areaVelocity", model.displacement(t), "m"),
-                        reading("accelerated.areaAcceleration", model.acceleration() * t, "m/s"),
-                        Text.get(regime(model, t)), stopping(model)),
+                new Readouts(List.of(reading("accelerated.velocity", model::velocity, "m/s"),
+                                reading("accelerated.acceleration", t -> model.acceleration(), "m/s²")),
+                        List.of(new ReadingGroup("readings.instant", List.of(
+                                        reading("accelerated.position", model::position, "m"),
+                                        reading("accelerated.velocity", model::velocity, "m/s"),
+                                        reading("accelerated.acceleration", t -> model.acceleration(), "m/s²"))),
+                                new ReadingGroup("readings.interval", List.of(
+                                        reading("accelerated.avgAcceleration", model::averageAcceleration, "m/s²"),
+                                        reading("motion.displacement", model::displacement, "m"),
+                                        reading("motion.distance", model::distance, "m"),
+                                        note(t -> stopping(model)))),
+                                new ReadingGroup("readings.graphs", List.of(
+                                        reading("accelerated.areaVelocity", model::displacement, "m"),
+                                        reading("accelerated.areaAcceleration", t -> model.acceleration() * t, "m/s")))),
+                        t -> Text.get(regime(model, t))),
                 model.distance(end), Text.get("accelerated.reason", Text.number(model.displacement(end)),
                         Text.number(model.distance(end))));
     }

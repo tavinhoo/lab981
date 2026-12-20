@@ -34,14 +34,18 @@ public final class UniformExperiment {
                                 series("uniform.positionA", a::position, BLUE), series("uniform.positionB", b::position, ORANGE))),
                         new MotionGraph.Chart(Text.get("motion.velocityChart"), List.of(
                                 series("uniform.velocityA", a::velocity, BLUE), series("uniform.velocityB", b::velocity, ORANGE)))),
-                t -> String.join("\n", reading("uniform.positionA", a.position(t), "m"),
-                        reading("uniform.positionB", b.position(t), "m"),
-                        reading("uniform.velocityA", a.velocity(t), "m/s"),
-                        reading("uniform.velocityB", b.velocity(t), "m/s"),
-                        reading("motion.displacement", a.displacement(t), "m"),
-                        reading("motion.distance", a.distance(t), "m"),
-                        reading("motion.avgVelocity", a.averageVelocity(t), "m/s"),
-                        reading("motion.avgSpeed", a.averageSpeed(t), "m/s")),
+                new Readouts(List.of(reading("uniform.positionA", a::position, "m"),
+                                reading("uniform.positionB", b::position, "m")),
+                        List.of(new ReadingGroup("readings.instant", List.of(
+                                        reading("uniform.positionA", a::position, "m"),
+                                        reading("uniform.positionB", b::position, "m"),
+                                        reading("uniform.velocityA", a::velocity, "m/s"),
+                                        reading("uniform.velocityB", b::velocity, "m/s"))),
+                                new ReadingGroup("readings.interval", List.of(
+                                        reading("motion.displacement", a::displacement, "m"),
+                                        reading("motion.distance", a::distance, "m"),
+                                        reading("motion.avgVelocity", a::averageVelocity, "m/s"),
+                                        reading("motion.avgSpeed", a::averageSpeed, "m/s"))))),
                 a.displacement(end), Text.get("uniform.reason", Text.number(a.velocity(0)), Text.number(end)));
     }
 
