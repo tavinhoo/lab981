@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="498 347 1052 1052" role="img" aria-labelledby="title description">
+  <title id="title">Lab 981 app icon</title>
+  <desc id="description">A navy isometric cube with a blue measurement grid and an orange sphere on a dashed trajectory.</desc>
+  <g id="lab-981-symbol">
+    <g id="isometric-grid" fill="none" stroke="#0783C4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M750 689V1098 M842 641V1050 M932 595V898
+               M1116 695V899 M1206 641V1050 M1297 688V1097
+               M654 839 1024 644 1071 669 M1116 695 1394 839
+               M654 941 1024 746 1394 941
+               M654 1043 842 944 M1206 943 1394 1043
+               M748 1098 1116 1291 M842 1048 1206 1243 M1114 1097 1297 1195
+               M750 1195 934 1097 M842 1243 1206 1049 M932 1290 1297 1098"/>
+    </g>
+    <g id="rear-cube-edges" fill="none" stroke="#1C293C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1024 545V855 M654 1146 842 1048 M1206 1048 1394 1146"/>
+    </g>
+    <g id="inner-form" fill="none" stroke="#0783C4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M842 946 1024 851 1114 898 1206 1048 1024 1145 842 1048Z
+               M842 946 1024 1145"/>
+    </g>
+    <g id="outer-cube-edges" fill="none" stroke="#1C293C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1108 584 1040 548Q1024 540 1008 548L675 722Q654 733 654 756V1127
+               Q654 1147 675 1158L1007 1332Q1024 1341 1041 1332L1373 1158
+               Q1394 1147 1394 1127V756Q1394 733 1373 722L1177 619"/>
+      <path d="M662 738 1024 927 1386 738 M1024 927V1335"/>
+    </g>
+    <g id="projectile" fill="#E7560C" stroke="#E7560C">
+      <path d="M1077 737 1085 710 M1098 672 1110 647 M1132 611 1150 588 M1178 560 1199 543"
+            fill="none" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="1292" cy="477" r="81" stroke="none"/>
+    </g>
+  </g>
+</svg>
