@@ -10,6 +10,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Slider;
 import javafx.scene.control.RadioButton;
@@ -31,7 +32,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfSystemProperty(named = "lab981.uiSmoke", matches = "true")
 class DesktopSmokeTest {
+    @org.junit.jupiter.api.io.TempDir
+    java.nio.file.Path temporary;
+
     @Test void opensAndOperatesBothBenches() throws Exception {
+        System.setProperty("lab981.languageFile", temporary.resolve("language").toString());
         Platform.startup(() -> Platform.setImplicitExit(false));
         FutureTask<Void> check = new FutureTask<>(() -> {
             Stage stage = new Stage();
@@ -41,6 +46,8 @@ class DesktopSmokeTest {
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
                 assertEquals(8, buttons(root, "catalog.open").size());
+                verifyLanguageSelection(root);
+                layout(root);
                 capture(root, "catalog");
                 buttons(root, "catalog.open").getFirst().fire();
                 layout(root);
@@ -285,6 +292,31 @@ class DesktopSmokeTest {
     private static void layout(Parent root) {
         root.applyCss();
         root.layout();
+    }
+
+    private void verifyLanguageSelection(Parent root) throws Exception {
+        var file = temporary.resolve("language");
+        String initial = Text.locale().toLanguageTag();
+        MenuButton language = nodes(root, MenuButton.class).getFirst();
+        try {
+            language.getItems().get(1).fire();
+            layout(root);
+            assertLabel(root, "Physics in everyday life");
+            assertEquals("Language · English", language.getText());
+            assertEquals("en", java.nio.file.Files.readString(file));
+            assertEquals("2.5", Text.number(2.5));
+            assertEquals("2.5e-1", Text.canonicalInput("2.5e-1"));
+            language.getItems().get(0).fire();
+            layout(root);
+            assertLabel(root, "A física no dia a dia");
+            assertEquals("Idioma · Português", language.getText());
+            assertEquals("pt-BR", java.nio.file.Files.readString(file));
+            assertEquals("2,5", Text.number(2.5));
+            assertEquals("2.5e-1", Text.canonicalInput("2,5e-1"));
+            assertThrows(IllegalArgumentException.class, () -> Text.canonicalInput("2.5"));
+        } finally {
+            language.getItems().get(initial.equals("en") ? 1 : 0).fire();
+        }
     }
 
     private static void enter(TextField input, String value) {
