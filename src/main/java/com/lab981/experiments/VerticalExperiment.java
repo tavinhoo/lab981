@@ -29,18 +29,24 @@ public final class VerticalExperiment {
                 new MotionGraph.Chart(Text.get("vertical.heightChart"), List.of(series("vertical.heightNow", model::height, BLUE))),
                 new MotionGraph.Chart(Text.get("motion.velocityChart"), List.of(series("vertical.velocity", model::velocity, BLUE)), true),
                 new MotionGraph.Chart(Text.get("motion.accelerationChart"), List.of(series("accelerated.acceleration", t -> model.acceleration(), ORANGE)), true)),
-                t -> String.join("\n", reading("vertical.heightNow", model.height(t), "m"),
-                        reading("vertical.velocity", model.velocity(t), "m/s"),
-                        reading("accelerated.acceleration", model.acceleration(), "m/s²"),
-                        reading("vertical.flight", end, "s"),
-                        reading("vertical.maximum", model.maxHeight(), "m"),
-                        reading("vertical.apexTime", model.apexTime(), "s"),
-                        reading("vertical.apexVelocity", model.velocity(model.apexTime()), "m/s"),
-                        reading("vertical.apexAcceleration", model.acceleration(), "m/s²"),
-                        reading("vertical.initialHeight", model.initialHeight(), "m"),
-                        reading("vertical.initialVelocity", model.initialVelocity(), "m/s"),
-                        Text.get(t == end ? "vertical.impact" : t == 0 ? "vertical.initial" : t == model.apexTime()
-                                ? "vertical.apex" : "vertical.inFlight")),
+                new Readouts(List.of(reading("vertical.heightNow", model::height, "m"),
+                                reading("vertical.velocity", model::velocity, "m/s"),
+                                reading("vertical.flight", t -> end, "s")),
+                        List.of(new ReadingGroup("readings.instant", List.of(
+                                        reading("vertical.heightNow", model::height, "m"),
+                                        reading("vertical.velocity", model::velocity, "m/s"),
+                                        reading("accelerated.acceleration", t -> model.acceleration(), "m/s²"))),
+                                new ReadingGroup("readings.results", List.of(
+                                        reading("vertical.flight", t -> end, "s"),
+                                        reading("vertical.maximum", t -> model.maxHeight(), "m"),
+                                        reading("vertical.apexTime", t -> model.apexTime(), "s"),
+                                        reading("vertical.apexVelocity", t -> model.velocity(model.apexTime()), "m/s"),
+                                        reading("vertical.apexAcceleration", t -> model.acceleration(), "m/s²"))),
+                                new ReadingGroup("readings.initial", List.of(
+                                        reading("vertical.initialHeight", t -> model.initialHeight(), "m"),
+                                        reading("vertical.initialVelocity", t -> model.initialVelocity(), "m/s")))),
+                        t -> Text.get(t == end ? "vertical.impact" : t == 0 ? "vertical.initial" :
+                                t == model.apexTime() ? "vertical.apex" : "vertical.inFlight")),
                 end, Text.get("vertical.reason", Text.number(model.gravity()), Text.number(model.maxHeight())),
                 List.of(new Milestone("vertical.initialButton", 0), new Milestone("vertical.apexButton", model.apexTime()),
                         new Milestone("vertical.impactButton", end)));

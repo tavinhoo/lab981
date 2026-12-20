@@ -6,6 +6,7 @@ import com.lab981.model.WalkModel;
 import com.lab981.ui.Bench;
 import com.lab981.ui.Controls;
 import com.lab981.ui.CourtView;
+import com.lab981.ui.ReadingPanel;
 import com.lab981.ui.Text;
 import javafx.scene.Node;
 import javafx.animation.AnimationTimer;
@@ -36,7 +37,7 @@ public final class WalkExperiment {
         }
     };
     private final WalkCourt court = new WalkCourt();
-    private final Label current = Controls.label("", "reading");
+    private final Label current = Controls.label("", "reading-detail-value");
     private final Label distance = Controls.label("", "reading");
     private final Label displacement = Controls.label("", "reading");
     private final Label feedback = Controls.label("", "feedback");
@@ -57,11 +58,13 @@ public final class WalkExperiment {
         progress.valueProperty().addListener((obs, old, value) -> render());
         court.sceneProperty().addListener((obs, old, scene) -> { if (scene == null) pause(); });
         VBox tools = new VBox(12,
-                Controls.label(Text.get("tools.title"), "section-title"),
+                Controls.label(Text.get("readings.focus"), "section-title"),
+                ReadingPanel.highlights(ReadingPanel.tile("walk.distance", distance),
+                        ReadingPanel.tile("walk.displacement", displacement)),
+                ReadingPanel.details("readings.details", new VBox(4,
+                        Controls.label(Text.get("walk.current"), "field-label"), current)),
+                Controls.label(Text.get("tools.settings"), "section-title"),
                 start, move, Controls.label(Text.get("walk.progress"), "field-label"), progress, play,
-                Controls.label(Text.get("walk.current"), "field-label"), current,
-                Controls.label(Text.get("walk.distance"), "field-label"), distance,
-                Controls.label(Text.get("walk.displacement"), "field-label"), displacement,
                 Controls.button("action.reset", "secondary", this::reset),
                 Controls.label(Text.get("tools.predict"), "section-title"),
                 Controls.label(Text.get("walk.challenge"), "challenge"), feedback,

@@ -87,6 +87,12 @@ public final class Text {
         return number(BigDecimal.valueOf(value));
     }
 
+    public static String summaryNumber(double value) {
+        double magnitude = Math.abs(value);
+        if (magnitude < 0.01 || magnitude >= 1_000_000) return number(value);
+        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(LOCALE)).format(value);
+    }
+
     public static String axis(double value) {
         return number(BigDecimal.valueOf(value).round(new java.math.MathContext(4)));
     }

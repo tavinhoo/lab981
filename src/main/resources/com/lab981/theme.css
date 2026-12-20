@@ -40,3 +40,20 @@
 
 .catalog-scroll, .catalog-scroll > .viewport { -fx-background-color: #f5f7f8; }
 .radio-button:disabled { -fx-opacity: 0.82; }
+
+.reading-tile {
+    -fx-background-color: #f0f6fa;
+    -fx-background-radius: 8px;
+    -fx-border-color: #dce8ef;
+    -fx-border-radius: 8px;
+    -fx-padding: 8px;
+}
+.reading-name { -fx-text-fill: #476271; -fx-font-size: 12px; }
+.reading-tile .reading-value { -fx-font-size: 17px; }
+.reading-detail-value { -fx-text-fill: #183b50; -fx-font-weight: bold; }
+.reading-status { -fx-text-fill: #476271; -fx-font-size: 12px; }
+.reading-details > .title {
+    -fx-background-color: #f4f7f9;
+    -fx-font-weight: bold;
+}
+.reading-details > .content { -fx-background-color: white; -fx-padding: 10px; }
