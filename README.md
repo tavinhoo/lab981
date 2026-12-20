@@ -53,7 +53,7 @@ Open activities directly from Explore. The catalog follows prerequisite order.
 
 - Measurement markers can be dragged or entered precisely. Each static bench has reset and challenge feedback.
 - Dynamic experiments use Apply or Enter for parameter changes, Play/Pause, a time slider, a chart selector, and reset. Terminal time is included in the graph sample series. Some benches offer labeled time milestones.
-- Numeric fields accept English decimal and scientific notation, signed values where meaningful, and small finite values. Invalid text and values outside accepted ranges show inline errors and retain the last valid state. Dynamic predictions allow 0.5% relative error (with a small absolute tolerance near zero).
+- Numeric fields accept locale-specific decimal and scientific notation, signed values where meaningful, and small finite values. Invalid text and values outside accepted ranges show inline errors and retain the last valid state. Dynamic predictions allow 0.5% relative error (with a small absolute tolerance near zero).
 - SI values are used internally. The positive x direction is right. Vertical positive y is up, with ground at zero; gravity is constant and air resistance is ignored. Circular positive rotation is counterclockwise and uses an overhead view.
 - Position/velocity/acceleration charts display SI units. Position slope is velocity; velocity slope is acceleration. Signed velocity area gives displacement, and signed acceleration area gives change in velocity. Average speed and velocity are undefined at zero duration. Zero angular velocity has no finite period.
 - Measurement marker positions range from 0 to 10 m; walking positions range from −10 to +10 m. Uniform and accelerated initial position is limited to ±100 m, velocity to ±30 m/s, acceleration to ±10 m/s², and duration to 0–30 s. Vertical and projectile initial height is 0–100 m. Projectile launch speed is 0–30 m/s and angle −90° to +90°. Circular radius is 0.1–20 m and angular velocity is ±6 rad/s. Each bench explains its model and accepted input range.
@@ -65,7 +65,7 @@ Open activities directly from Explore. The catalog follows prerequisite order.
 - experiments — Activity-specific controls, model configuration, and explanations.
 - ui — Shared workbench, scene, playback, graph, localization, and image loading.
 - LabApplication — Ordered catalog and navigation.
-- src/main/resources/com/lab981 — English resource bundle, shared JavaFX CSS, and local illustrated assets.
+- src/main/resources/com/lab981 — English and Brazilian Portuguese resource bundles, shared JavaFX CSS, and local illustrated assets.
 
 The local artwork was generated for this project: school court, overhead court, marker cones, two students, basketball and soccer ball. No network service is needed during a lesson.
 
@@ -76,4 +76,8 @@ The module uses the inquiry and evidence-oriented learning approach in BNCC skil
 - [BNCC — Ensino Médio](https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf#page=121)
 - [Paraná state high-school curriculum](https://professor.escoladigital.pr.gov.br/sites/professores/arquivos_restritos/files/documento/2022-11/ensino_medio_curriculo_formacao_geral_basica.pdf#page=175)
 
-Later modules will address dynamics, energy and other physics areas. Portuguese localization is planned for a subsequent release.
+Later modules will address dynamics, energy and other physics areas.
+
+## Language
+
+Brazilian Portuguese is the default, including decimal commas (2,5 and 2,5e-3). Set LAB981_LOCALE to en before launching for English and decimal points. Unsupported locale tags fall back to English. In PowerShell use `$env:LAB981_LOCALE = 'en'` and then `mvn javafx:run`.

@@ -53,16 +53,16 @@ class DesktopSmokeTest {
                 assertLabel(root, Text.get("error.number"));
                 assertLabel(root, "0 m");
                 enter(fields.get(0), "7");
-                assertLabel(root, "3.5 m");
+                assertLabel(root, Text.decimalInput("3.5 m"));
                 buttons(root, "action.reset").getFirst().fire();
-                assertLabel(root, "2.5 m");
+                assertLabel(root, Text.decimalInput("2.5 m"));
                 CourtView court = nodes(root, CourtView.class).getFirst();
                 ImageView marker = nodes(court, ImageView.class).get(1);
                 Point2D point = court.localToScene(court.getWidth() / 2, court.trackY());
                 marker.getOnMouseDragged().handle(new MouseEvent(MouseEvent.MOUSE_DRAGGED,
                         point.getX(), point.getY(), point.getX(), point.getY(), MouseButton.PRIMARY, 1,
                         false, false, false, false, true, false, false, false, false, false, null));
-                assertLabel(root, "1.5 m");
+                assertLabel(root, Text.decimalInput("1.5 m"));
                 @SuppressWarnings("unchecked")
                 ComboBox<Unit> unit = nodes(root, ComboBox.class).getFirst();
                 unit.setValue(Unit.MILLIMETERS);
@@ -72,8 +72,8 @@ class DesktopSmokeTest {
                 assertLabel(root, "250 cm");
                 capture(root, "measure");
                 enter(fields.get(1), "3.537");
-                assertLabelContains(root, "0.1 m ruler: 2.5 ± 0.05 m");
-                assertLabelContains(root, "0.01 m ruler: 2.54 ± 0.005 m");
+                assertLabel(root, Text.get("measure.rulerReading", Text.number(2.5), Text.number(0.05),
+                        Text.number(2.54), Text.number(0.005)));
                 nodes(root, ScrollPane.class).getFirst().setVvalue(0.4);
                 capture(root, "measure-resolutions");
                 buttons(root, "nav.back").getFirst().fire();
@@ -105,7 +105,7 @@ class DesktopSmokeTest {
                 assertImages(root, 3);
                 Slider slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(6);
-                assertLabelContains(root, "Position A  18 m");
+                assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("18 m"));
                 MotionScene motionScene = nodes(root, MotionScene.class).getFirst();
                 ImageView runner = nodes(motionScene, ImageView.class).get(1);
                 double expectedX = 50 + (motionScene.getWidth() - 100) * (18.9 / 19.8);
@@ -113,10 +113,10 @@ class DesktopSmokeTest {
                 fields = nodes(root, TextField.class);
                 enter(fields.get(5), "3");
                 slider.setValue(6);
-                assertLabelContains(root, "Velocity A  0 m/s");
+                assertLabelContains(root, Text.get("uniform.velocityA") + "  " + Text.decimalInput("0 m/s"));
                 buttons(root, "action.reset").getFirst().fire();
                 slider.setValue(6);
-                assertLabelContains(root, "Position A  18 m");
+                assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("18 m"));
                 capture(root, "uniform");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -125,10 +125,10 @@ class DesktopSmokeTest {
                 assertLabel(root, Text.get("accelerated.title"));
                 slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(3);
-                assertLabelContains(root, "Instantaneous velocity  0 m/s");
+                assertLabelContains(root, Text.get("accelerated.velocity") + "  " + Text.decimalInput("0 m/s"));
                 slider.setValue(6);
-                assertLabelContains(root, "Distance traveled  18 m");
-                assertLabelContains(root, "Displacement  0 m");
+                assertLabelContains(root, Text.get("motion.distance") + "  " + Text.decimalInput("18 m"));
+                assertLabelContains(root, Text.get("walk.delta") + "  " + Text.decimalInput("0 m"));
                 @SuppressWarnings("unchecked")
                 ComboBox<MotionGraph.Chart> chart = nodes(root, ComboBox.class).getFirst();
                 chart.getSelectionModel().select(1);
@@ -136,7 +136,7 @@ class DesktopSmokeTest {
                 fields = nodes(root, TextField.class);
                 enter(fields.get(2), "0");
                 slider.setValue(6);
-                assertLabelContains(root, "Distance traveled  36 m");
+                assertLabelContains(root, Text.get("motion.distance") + "  " + Text.decimalInput("36 m"));
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -144,8 +144,8 @@ class DesktopSmokeTest {
                 layout(root);
                 assertLabel(root, Text.get("vertical.title"));
                 buttons(root, "vertical.apexButton").getFirst().fire();
-                assertLabelContains(root, "Vertical velocity  0 m/s");
-                assertLabelContains(root, "Acceleration  -9.81 m/s²");
+                assertLabelContains(root, Text.get("vertical.velocity") + "  " + Text.decimalInput("0 m/s"));
+                assertLabelContains(root, Text.get("accelerated.acceleration") + "  " + Text.decimalInput("-9.81 m/s²"));
                 capture(root, "vertical");
                 @SuppressWarnings("unchecked")
                 ComboBox<MotionWorkbench.Choice> planet = nodes(root, ComboBox.class).stream()
@@ -153,14 +153,14 @@ class DesktopSmokeTest {
                         .findFirst().orElseThrow();
                 planet.getSelectionModel().select(1);
                 buttons(root, "vertical.apexButton").getFirst().fire();
-                assertLabelContains(root, "Acceleration  -1.62 m/s²");
+                assertLabelContains(root, Text.get("accelerated.acceleration") + "  " + Text.decimalInput("-1.62 m/s²"));
                 buttons(root, "vertical.impactButton").getFirst().fire();
-                assertLabelContains(root, "Height  0 m");
+                assertLabelContains(root, Text.get("vertical.heightNow") + "  " + Text.decimalInput("0 m"));
                 assertLabelContains(root, Text.get("vertical.impact"));
                 fields = nodes(root, TextField.class);
                 enter(fields.get(1), "0");
                 buttons(root, "vertical.impactButton").getFirst().fire();
-                assertLabelContains(root, "Height  0 m");
+                assertLabelContains(root, Text.get("vertical.heightNow") + "  " + Text.decimalInput("0 m"));
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -168,13 +168,13 @@ class DesktopSmokeTest {
                 layout(root);
                 assertLabel(root, Text.get("projectile.title"));
                 buttons(root, "vertical.apexButton").getFirst().fire();
-                assertLabelContains(root, "v_y  0 m/s");
+                assertLabelContains(root, Text.get("plane.vy") + "  " + Text.decimalInput("0 m/s"));
                 capture(root, "projectile");
                 buttons(root, "vertical.impactButton").getFirst().fire();
-                assertLabelContains(root, "y  0 m");
+                assertLabelContains(root, Text.get("plane.y") + "  " + Text.decimalInput("0 m"));
                 fields = nodes(root, TextField.class);
                 enter(fields.get(2), "0");
-                assertLabelContains(root, "v_y  0 m/s");
+                assertLabelContains(root, Text.get("plane.vy") + "  " + Text.decimalInput("0 m/s"));
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -183,8 +183,8 @@ class DesktopSmokeTest {
                 assertLabel(root, Text.get("circular.title"));
                 slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(1);
-                assertLabelContains(root, "Period  4 s");
-                assertLabelContains(root, "Frequency  0.25 Hz");
+                assertLabelContains(root, Text.get("circular.period") + "  " + Text.decimalInput("4 s"));
+                assertLabelContains(root, Text.get("circular.frequency") + "  " + Text.decimalInput("0.25 Hz"));
                 capture(root, "circular");
                 fields = nodes(root, TextField.class);
                 enter(fields.get(1), "0");
@@ -205,7 +205,7 @@ class DesktopSmokeTest {
                     options.get(answer).fire();
                     buttons(root, "action.check").getFirst().fire();
                     assertLabelContains(root, question == ReviewSession.Question.MEASUREMENT
-                            ? "Correct answer:" : "Correct!");
+                            ? Text.get("review.incorrect", "", "").split(":")[0] : Text.get("review.correct", "", "").strip());
                     if (question == ReviewSession.Question.ACCELERATION) capture(root, "review");
                     buttons(root, question == ReviewSession.Question.CIRCULAR ? "review.finish" : "review.next").getFirst().fire();
                     layout(root);
@@ -251,7 +251,7 @@ class DesktopSmokeTest {
                     try {
                         assertEquals(0.05, slider.getValue(), 1e-12);
                         assertFalse(buttons(root, "motion.play").getFirst().isDisabled());
-                        assertLabelContains(root, "Position A  0.15 m");
+                        assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("0.15 m"));
                         outcome.complete(null);
                     } catch (Throwable error) {
                         outcome.completeExceptionally(error);
@@ -274,7 +274,7 @@ class DesktopSmokeTest {
     }
 
     private static void enter(TextField input, String value) {
-        input.setText(value);
+        input.setText(Text.decimalInput(value));
         input.fireEvent(new ActionEvent());
     }
 
