@@ -1,10 +1,12 @@
 package com.lab981.ui;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleFunction;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.Function;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
@@ -13,6 +15,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.TitledPane;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -30,10 +33,25 @@ public final class MotionWorkbench {
     }
     public record ChoiceParameter(String key, List<Choice> choices) {}
     public record Milestone(String label, double time) {}
+    public record Reading(String key, DoubleFunction<String> full, DoubleFunction<String> compact) {}
+    public record ReadingGroup(String title, List<Reading> readings) {}
+    public record Readouts(List<Reading> focus, List<ReadingGroup> detail, DoubleFunction<String> status) {
+        public Readouts(List<Reading> focus, List<ReadingGroup> detail) {
+            this(focus, detail, time -> "");
+        }
+    }
+
+    private record ReadingLabel(Label label, DoubleFunction<String> format) {
+        void update(double time) {
+            String value = format.apply(time);
+            if (!label.getText().equals(value)) label.setText(value);
+        }
+    }
+
     public record Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
-                      DoubleFunction<String> readings, double answer, String explanation, List<Milestone> milestones) {
+                      Readouts readings, double answer, String explanation, List<Milestone> milestones) {
         public Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
-                   DoubleFunction<String> readings, double answer, String explanation) {
+                   Readouts readings, double answer, String explanation) {
             this(end, plane, bodies, charts, readings, answer, explanation, List.of());
         }
     }
@@ -51,7 +69,11 @@ public final class MotionWorkbench {
     private final MotionGraph graph = new MotionGraph();
     private final Slider time = new Slider();
     private final Label clock = Controls.label("", "reading");
-    private final Label readings = Controls.label("", "muted");
+    private final VBox readingHighlights = new VBox(7);
+    private final VBox readingDetails = new VBox(10);
+    private final TitledPane detailPane = ReadingPanel.details("readings.details", readingDetails);
+    private final List<ReadingLabel> focusLabels = new ArrayList<>();
+    private final List<ReadingLabel> detailLabels = new ArrayList<>();
     private final Label feedback = Controls.label("", "feedback");
     private final ComboBox<MotionGraph.Chart> charts = new ComboBox<>();
     private final Button play = Controls.button("motion.play", "primary", this::togglePlay);
@@ -89,9 +111,11 @@ public final class MotionWorkbench {
     }
 
     public Node view() {
-        VBox tools = new VBox(12, Controls.label(Text.get("tools.title"), "section-title"),
-                Controls.label(Text.get(prefix + ".assumptions"), "muted"),
-                Controls.label(Text.get("motion.live"), "section-title"), readings);
+        detailPane.expandedProperty().addListener((obs, before, expanded) -> {
+            if (expanded) updateReadings(detailLabels, time.getValue());
+        });
+        VBox tools = new VBox(12, readingHighlights, detailPane,
+                Controls.label(Text.get("tools.settings"), "section-title"));
         for (ChoiceParameter parameter : choiceParameters) {
             ComboBox<Choice> choice = new ComboBox<>();
             choice.getItems().setAll(parameter.choices());
@@ -129,7 +153,9 @@ public final class MotionWorkbench {
                 Controls.label(Text.get("tools.predict"), "section-title"),
                 Controls.label(Text.get(prefix + ".challenge"), "challenge"), prediction, feedback,
                 Controls.label(Text.get("tools.explain"), "section-title"),
-                Controls.label(Text.get(prefix + ".explain"), "muted"));
+                Controls.label(Text.get(prefix + ".explain"), "muted"),
+                ReadingPanel.details("readings.assumptions",
+                        Controls.label(Text.get(prefix + ".assumptions"), "muted")));
 
         time.setMin(0);
         time.valueProperty().addListener((obs, oldValue, newValue) -> render(newValue.doubleValue()));
@@ -190,6 +216,7 @@ public final class MotionWorkbench {
         pause();
         time.setValue(0);
         run = next;
+        configureReadings(run.readings());
         time.setMax(run.end());
         milestoneBar.getChildren().setAll(run.milestones().stream().map(milestone ->
                 Controls.button(milestone.label(), "secondary", () -> {
@@ -210,9 +237,44 @@ public final class MotionWorkbench {
     private void render(double selected) {
         if (run == null) return;
         clock.setText(Text.get("motion.clock", Text.number(selected), Text.number(run.end())));
-        readings.setText(run.readings().apply(selected));
+        updateReadings(focusLabels, selected);
+        if (detailPane.isExpanded()) updateReadings(detailLabels, selected);
         scene.setTime(selected);
         graph.setTime(selected);
+    }
+
+    private void configureReadings(Readouts readouts) {
+        focusLabels.clear();
+        detailLabels.clear();
+        VBox[] tiles = readouts.focus().stream().map(reading -> {
+            Label value = Controls.label("", "reading");
+            focusLabels.add(new ReadingLabel(value, reading.compact()));
+            return ReadingPanel.tile(reading.key(), value);
+        }).toArray(VBox[]::new);
+        Label status = Controls.label("", "reading-status");
+        status.visibleProperty().bind(status.textProperty().isNotEmpty());
+        status.managedProperty().bind(status.visibleProperty());
+        focusLabels.add(new ReadingLabel(status, readouts.status()));
+        readingHighlights.getChildren().setAll(Controls.label(Text.get("readings.focus"), "section-title"),
+                ReadingPanel.highlights(tiles), status);
+        readingDetails.getChildren().clear();
+        for (ReadingGroup group : readouts.detail()) {
+            var table = ReadingPanel.table();
+            int row = 0;
+            for (Reading reading : group.readings()) {
+                Label value = Controls.label("", "reading-detail-value");
+                value.setMinHeight(Label.USE_PREF_SIZE);
+                detailLabels.add(new ReadingLabel(value, reading.full()));
+                if (reading.key().isEmpty()) table.add(value, 0, row, 2, 1);
+                else ReadingPanel.row(table, row, reading.key(), value);
+                row++;
+            }
+            readingDetails.getChildren().add(new VBox(5, Controls.label(Text.get(group.title()), "field-label"), table));
+        }
+    }
+
+    private static void updateReadings(List<ReadingLabel> labels, double time) {
+        for (ReadingLabel label : labels) label.update(time);
     }
 
     private void togglePlay() {
@@ -239,8 +301,18 @@ public final class MotionWorkbench {
         time.setValue(run.end());
     }
 
-    public static String reading(String key, double value, String unit) {
-        return Text.get(key) + "  " + (Double.isNaN(value) ? Text.get("motion.undefined") : Text.number(value) + " " + unit);
+    public static Reading reading(String key, DoubleUnaryOperator value, String unit) {
+        return new Reading(key, time -> formatReading(value.applyAsDouble(time), unit, false),
+                time -> formatReading(value.applyAsDouble(time), unit, true));
+    }
+
+    public static Reading note(DoubleFunction<String> text) {
+        return new Reading("", text, text);
+    }
+
+    private static String formatReading(double value, String unit, boolean compact) {
+        if (Double.isNaN(value)) return Text.get("motion.undefined");
+        return (compact ? Text.summaryNumber(value) : Text.number(value)) + " " + unit;
     }
 
     public static MotionGraph.Series series(String label, java.util.function.DoubleUnaryOperator values, Color color) {

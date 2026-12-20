@@ -7,6 +7,7 @@ import com.lab981.model.Unit;
 import com.lab981.ui.Bench;
 import com.lab981.ui.Controls;
 import com.lab981.ui.CourtView;
+import com.lab981.ui.ReadingPanel;
 import com.lab981.ui.Text;
 import com.lab981.ui.RulerComparison;
 import javafx.scene.Node;
@@ -43,10 +44,11 @@ public final class MeasureExperiment {
         unit.setMaxWidth(Double.MAX_VALUE);
         unit.setOnAction(event -> readings());
         VBox tools = new VBox(14,
-                Controls.label(Text.get("tools.title"), "section-title"),
-                first, second,
-                Controls.label(Text.get("measure.reading"), "field-label"),
-                main, Controls.label(Text.get("measure.unit"), "field-label"), unit, conversions, magnitude,
+                Controls.label(Text.get("readings.focus"), "section-title"),
+                ReadingPanel.tile("measure.reading", main),
+                ReadingPanel.details("readings.conversions", new VBox(8, conversions, magnitude)),
+                Controls.label(Text.get("tools.settings"), "section-title"),
+                first, second, Controls.label(Text.get("measure.unit"), "field-label"), unit,
                 Controls.label(Text.get("measure.resolution"), "section-title"), rulers, precision,
                 Controls.label(Text.get("measure.resolutionExplanation"), "muted"),
                 Controls.label(Text.get("measure.timeTopic"), "section-title"), duration, timeReading,
