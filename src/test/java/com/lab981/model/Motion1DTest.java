@@ -28,6 +28,30 @@ class Motion1DTest {
         assertEquals(1, Samples.evaluate(0, motion::position).size());
     }
 
+    @Test void stoppingAndReversal() {
+        Motion1D motion = new Motion1D(0, 6, -2, 6);
+        assertEquals(3, motion.stoppingTime());
+        assertEquals(9, motion.position(3));
+        assertEquals(0, motion.velocity(3));
+        assertEquals(0, motion.displacement(6));
+        assertEquals(18, motion.distance(6));
+        assertEquals(-2, motion.averageAcceleration(6));
+        assertEquals(3, motion.averageSpeed(6));
+        assertEquals(0, motion.averageVelocity(6));
+        var values = Samples.evaluate(6, motion::velocity);
+        double area = 0;
+        for (int i = 1; i < values.size(); i++) {
+            var a = values.get(i - 1);
+            var b = values.get(i);
+            area += (a.value() + b.value()) / 2 * (b.time() - a.time());
+        }
+        assertEquals(motion.displacement(6), area, 1e-10);
+        double t = 1.5;
+        double slope = (motion.position(t + 0.001) - motion.position(t - 0.001)) / 0.002;
+        assertEquals(motion.velocity(t), slope, 1e-9);
+        assertEquals(motion.velocity(6) - motion.velocity(0), motion.acceleration() * 6);
+    }
+
     @Test void invalidMotionIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new Motion1D(0, Double.NaN, 0, 5));
         assertThrows(IllegalArgumentException.class, () -> new Motion1D(0, 0, 0, -1));
