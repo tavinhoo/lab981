@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="430 335 1188 1376" role="img" aria-labelledby="title description">
+  <title id="title">Lab 981</title>
+  <desc id="description">A navy isometric cube with a blue measurement grid and an orange sphere on a dashed trajectory above the LAB 981 wordmark.</desc>
+  <g id="lab-981-symbol">
+    <g id="isometric-grid" fill="none" stroke="#0783C4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M750 689V1098 M842 641V1050 M932 595V898
+               M1116 695V899 M1206 641V1050 M1297 688V1097
+               M654 839 1024 644 1071 669 M1116 695 1394 839
+               M654 941 1024 746 1394 941
+               M654 1043 842 944 M1206 943 1394 1043
+               M748 1098 1116 1291 M842 1048 1206 1243 M1114 1097 1297 1195
+               M750 1195 934 1097 M842 1243 1206 1049 M932 1290 1297 1098"/>
+    </g>
+    <g id="rear-cube-edges" fill="none" stroke="#1C293C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1024 545V855 M654 1146 842 1048 M1206 1048 1394 1146"/>
+    </g>
+    <g id="inner-form" fill="none" stroke="#0783C4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M842 946 1024 851 1114 898 1206 1048 1024 1145 842 1048Z
+               M842 946 1024 1145"/>
+    </g>
+    <g id="outer-cube-edges" fill="none" stroke="#1C293C" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1108 584 1040 548Q1024 540 1008 548L675 722Q654 733 654 756V1127
+               Q654 1147 675 1158L1007 1332Q1024 1341 1041 1332L1373 1158
+               Q1394 1147 1394 1127V756Q1394 733 1373 722L1177 619"/>
+      <path d="M662 738 1024 927 1386 738 M1024 927V1335"/>
+    </g>
+    <g id="projectile" fill="#E7560C" stroke="#E7560C">
+      <path d="M1077 737 1085 710 M1098 672 1110 647 M1132 611 1150 588 M1178 560 1199 543"
+            fill="none" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="1292" cy="477" r="81" stroke="none"/>
+    </g>
+  </g>
+  <g id="lab-981-wordmark" fill="#1C293C" fill-rule="evenodd" aria-label="LAB 981">
+    <path id="letter-l" d="M489 1448H535V1608H629V1648H489Z"/>
+    <path id="letter-a" d="M723 1448H763L845 1648H797L780 1605H705L688 1648H642Z
+                          M717 1566H768L742 1502Z"/>
+    <path id="letter-b" d="M865 1448H957C998 1448 1020 1470 1020 1500
+                          C1020 1521 1010 1534 995 1544C1017 1553 1031 1569 1031 1593
+                          C1031 1628 1004 1648 960 1648H865Z
+                          M909 1487V1530H951C967 1530 978 1522 978 1508
+                          C978 1495 968 1487 952 1487Z
+                          M909 1564V1609H957C977 1609 988 1600 988 1587
+                          C988 1572 976 1564 957 1564Z"/>
+    <path id="digit-9" d="M1200 1445C1248 1445 1278 1479 1278 1537
+                         C1278 1607 1246 1651 1189 1651
+                         C1167 1651 1146 1644 1128 1631L1152 1599
+                         C1163 1608 1175 1613 1189 1613
+                         C1213 1613 1229 1598 1234 1566
+                         C1221 1576 1207 1581 1190 1581
+                         C1150 1581 1123 1555 1123 1517
+                         C1123 1476 1155 1445 1200 1445Z
+                         M1200 1483C1180 1483 1167 1496 1167 1514
+                         C1167 1532 1180 1545 1200 1545
+                         C1219 1545 1233 1532 1233 1514
+                         C1233 1496 1219 1483 1200 1483Z"/>
+    <path id="digit-8" d="M1378 1445C1418 1445 1448 1469 1448 1501
+                         C1448 1520 1439 1536 1423 1546
+                         C1443 1556 1454 1572 1454 1594
+                         C1454 1627 1423 1651 1378 1651
+                         C1332 1651 1302 1627 1302 1594
+                         C1302 1572 1313 1556 1333 1546
+                         C1317 1536 1307 1520 1307 1501
+                         C1307 1469 1337 1445 1378 1445Z
+                         M1378 1481C1360 1481 1349 1492 1349 1506
+                         C1349 1520 1360 1531 1378 1531
+                         C1395 1531 1407 1520 1407 1506
+                         C1407 1492 1395 1481 1378 1481Z
+                         M1378 1564C1356 1564 1343 1575 1343 1590
+                         C1343 1605 1356 1616 1378 1616
+                         C1399 1616 1413 1605 1413 1590
+                         C1413 1575 1399 1564 1378 1564Z"/>
+    <path id="digit-1" d="M1469 1467 1525 1448H1560V1648H1513V1493L1479 1502Z"/>
+  </g>
+</svg>

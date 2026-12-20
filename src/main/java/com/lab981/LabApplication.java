@@ -45,6 +45,7 @@ public final class LabApplication extends Application {
         Scene scene = new Scene(shell, 1240, 800);
         scene.getStylesheets().add(getClass().getResource("/com/lab981/theme.css").toExternalForm());
         stage.setTitle(Text.get("app.title"));
+        stage.getIcons().add(brandImage("lab-981-icon.png"));
         stage.setMinWidth(900);
         stage.setMinHeight(620);
         stage.setScene(scene);
@@ -54,9 +55,16 @@ public final class LabApplication extends Application {
     private void catalog() {
         back.setVisible(false);
         back.setManaged(false);
-        VBox content = new VBox(12,
+        ImageView logo = new ImageView(brandImage("lab-981-logo.png"));
+        logo.setFitHeight(96);
+        logo.setPreserveRatio(true);
+        logo.setAccessibleText(Text.get("app.title"));
+        VBox introduction = new VBox(6,
                 Controls.label(Text.get("catalog.title"), "page-title"),
-                Controls.label(Text.get("catalog.subtitle"), "muted"),
+                Controls.label(Text.get("catalog.subtitle"), "muted"));
+        HBox header = new HBox(20, logo, introduction);
+        header.setAlignment(Pos.CENTER_LEFT);
+        VBox content = new VBox(12, header,
                 Controls.label(Text.get("catalog.year"), "eyebrow"),
                 Controls.label(Text.get("catalog.area"), "section-title"));
         content.setPadding(new Insets(22, 40, 22, 40));
@@ -74,6 +82,10 @@ public final class LabApplication extends Application {
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
         shell.setCenter(scroll);
+    }
+
+    private javafx.scene.image.Image brandImage(String file) {
+        return new javafx.scene.image.Image(getClass().getResource("/com/lab981/branding/" + file).toExternalForm());
     }
 
     private VBox card(String prefix, String asset, Runnable action) {
