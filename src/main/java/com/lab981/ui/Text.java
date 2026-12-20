@@ -30,6 +30,10 @@ public final class Text {
         return number(BigDecimal.valueOf(value));
     }
 
+    public static String axis(double value) {
+        return number(BigDecimal.valueOf(value).round(new java.math.MathContext(4)));
+    }
+
     public static String meters(BigDecimal value) {
         return number(value) + " m";
     }

@@ -24,12 +24,26 @@ public final class MotionWorkbench {
     public static final Color GREEN = Color.web("#508263");
 
     public record Parameter(String key, double initial, double min, double max) {}
+    public record Choice(String label, double value) {
+        @Override public String toString() { return Text.get(label); }
+    }
+    public record ChoiceParameter(String key, List<Choice> choices) {}
+    public record Milestone(String label, double time) {}
     public record Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
-                      DoubleFunction<String> readings, double answer, String explanation) {}
+                      DoubleFunction<String> readings, double answer, String explanation, List<Milestone> milestones) {
+        public Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
+                   DoubleFunction<String> readings, double answer, String explanation) {
+            this(end, plane, bodies, charts, readings, answer, explanation, List.of());
+        }
+    }
 
     private final String prefix;
     private final List<Parameter> parameters;
     private final Function<Map<String, Double>, Run> factory;
+    private final List<ChoiceParameter> choiceParameters;
+    private final Map<String, ComboBox<Choice>> choices = new LinkedHashMap<>();
+    private final HBox milestoneBar = new HBox(8);
+    private boolean resetting;
     private final Map<String, Double> values = new LinkedHashMap<>();
     private final Map<String, Controls.NumberField> fields = new LinkedHashMap<>();
     private final MotionScene scene = new MotionScene();
@@ -57,8 +71,14 @@ public final class MotionWorkbench {
     };
 
     public MotionWorkbench(String prefix, List<Parameter> parameters, Function<Map<String, Double>, Run> factory) {
+        this(prefix, parameters, List.of(), factory);
+    }
+
+    public MotionWorkbench(String prefix, List<Parameter> parameters, List<ChoiceParameter> choices,
+                           Function<Map<String, Double>, Run> factory) {
         this.prefix = prefix;
         this.parameters = parameters;
+        this.choiceParameters = choices;
         this.factory = factory;
     }
 
@@ -66,6 +86,32 @@ public final class MotionWorkbench {
         VBox tools = new VBox(12, Controls.label(Text.get("tools.title"), "section-title"),
                 Controls.label(Text.get(prefix + ".assumptions"), "muted"),
                 Controls.label(Text.get("motion.live"), "section-title"), readings);
+        for (ChoiceParameter parameter : choiceParameters) {
+            ComboBox<Choice> choice = new ComboBox<>();
+            choice.getItems().setAll(parameter.choices());
+            choice.setMaxWidth(Double.MAX_VALUE);
+            Label choiceError = Controls.label("", "error");
+            choiceError.visibleProperty().bind(choiceError.textProperty().isNotEmpty());
+            choiceError.managedProperty().bind(choiceError.visibleProperty());
+            choice.setOnAction(event -> {
+                if (resetting || choice.getValue() == null) {
+                    choiceError.setText("");
+                    return;
+                }
+                try {
+                    update(parameter.key(), choice.getValue().value());
+                    choiceError.setText("");
+                } catch (IllegalArgumentException ex) {
+                    resetting = true;
+                    choice.getSelectionModel().select(parameter.choices().stream()
+                            .filter(option -> option.value() == values.get(parameter.key())).findFirst().orElseThrow());
+                    resetting = false;
+                    choiceError.setText(Text.get("error.number"));
+                }
+            });
+            choices.put(parameter.key(), choice);
+            tools.getChildren().addAll(Controls.label(Text.get(parameter.key()), "field-label"), choice, choiceError);
+        }
         for (Parameter parameter : parameters) {
             Controls.NumberField field = new Controls.NumberField(parameter.key(), "action.apply",
                     BigDecimal.valueOf(parameter.min()), BigDecimal.valueOf(parameter.max()),
@@ -91,7 +137,8 @@ public final class MotionWorkbench {
         HBox playback = new HBox(10, play, time, clock);
         playback.setPadding(new Insets(10, 0, 6, 0));
         HBox.setHgrow(time, Priority.ALWAYS);
-        VBox work = new VBox(8, scene, playback, charts, graph);
+        milestoneBar.managedProperty().bind(milestoneBar.visibleProperty());
+        VBox work = new VBox(8, scene, playback, milestoneBar, charts, graph);
         VBox.setVgrow(scene, Priority.ALWAYS);
         work.sceneProperty().addListener((obs, oldScene, newScene) -> { if (newScene == null) pause(); });
         reset();
@@ -109,7 +156,14 @@ public final class MotionWorkbench {
     }
 
     private void reset() {
+        resetting = true;
         values.clear();
+        for (ChoiceParameter parameter : choiceParameters) {
+            Choice choice = parameter.choices().getFirst();
+            values.put(parameter.key(), choice.value());
+            choices.get(parameter.key()).setValue(choice);
+        }
+        resetting = false;
         for (Parameter parameter : parameters) {
             values.put(parameter.key(), parameter.initial());
             fields.get(parameter.key()).setValue(BigDecimal.valueOf(parameter.initial()));
@@ -124,6 +178,12 @@ public final class MotionWorkbench {
         time.setValue(0);
         run = next;
         time.setMax(run.end());
+        milestoneBar.getChildren().setAll(run.milestones().stream().map(milestone ->
+                Controls.button(milestone.label(), "secondary", () -> {
+                    pause();
+                    time.setValue(milestone.time());
+                })).toList());
+        milestoneBar.setVisible(!run.milestones().isEmpty());
         time.setDisable(run.end() == 0);
         play.setDisable(run.end() == 0);
         scene.configure(run.bodies(), run.end(), run.plane());
@@ -160,7 +220,7 @@ public final class MotionWorkbench {
     }
 
     private void check(BigDecimal value) {
-        boolean correct = Math.abs(value.doubleValue() - run.answer()) <= Math.max(1e-9, Math.abs(run.answer()) * 1e-6);
+        boolean correct = Math.abs(value.doubleValue() - run.answer()) <= Math.max(1e-9, Math.abs(run.answer()) * 0.005);
         feedback.setText(Text.get(correct ? "motion.correct" : "motion.incorrect", Text.number(run.answer()), run.explanation()));
         pause();
         time.setValue(run.end());
