@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -82,6 +83,11 @@ public final class MotionWorkbench {
         this.factory = factory;
     }
 
+    public MotionWorkbench withTopDownCourt() {
+        scene.useTopDownCourt();
+        return this;
+    }
+
     public Node view() {
         VBox tools = new VBox(12, Controls.label(Text.get("tools.title"), "section-title"),
                 Controls.label(Text.get(prefix + ".assumptions"), "muted"),
@@ -142,7 +148,14 @@ public final class MotionWorkbench {
         VBox.setVgrow(scene, Priority.ALWAYS);
         work.sceneProperty().addListener((obs, oldScene, newScene) -> { if (newScene == null) pause(); });
         reset();
-        return new Bench(prefix, work, tools);
+        ScrollPane workspace = new ScrollPane(work);
+        workspace.setFitToWidth(true);
+        workspace.setFitToHeight(true);
+        workspace.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        workspace.setMinWidth(400);
+        workspace.setPrefWidth(760);
+        workspace.getStyleClass().add("motion-workspace");
+        return new Bench(prefix, workspace, tools);
     }
 
     private void update(String key, double value) {

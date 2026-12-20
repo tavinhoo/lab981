@@ -9,7 +9,7 @@
 .brand { -fx-font-size: 23px; -fx-font-weight: bold; -fx-text-fill: #1b526e; }
 .page-title { -fx-font-size: 32px; -fx-font-weight: bold; }
 .section-title { -fx-font-size: 17px; -fx-font-weight: bold; }
-.card-title { -fx-font-size: 23px; -fx-font-weight: bold; }
+.card-title { -fx-font-size: 20px; -fx-font-weight: bold; }
 .eyebrow { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #246b99; }
 .muted { -fx-text-fill: #526b79; -fx-wrap-text: true; }
 .field-label { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #526b79; }
@@ -26,7 +26,7 @@
     -fx-border-radius: 12;
     -fx-background-radius: 12;
 }
-.card-art { -fx-background-color: #e9f1f4; -fx-background-radius: 8; -fx-padding: 24; }
+.card-art { -fx-background-color: #e9f1f4; -fx-background-radius: 8; -fx-padding: 8; }
 .sidebar > .viewport { -fx-background-color: white; }
 .text-field, .combo-box { -fx-background-color: #f4f7f9; -fx-border-color: #d0dce3; -fx-border-radius: 6; -fx-background-radius: 6; }
 .text-field { -fx-padding: 7; }
@@ -34,3 +34,9 @@
 .feedback { -fx-text-fill: #246b99; }
 .error { -fx-text-fill: #ad3d31; -fx-font-size: 12px; }
 .graph { -fx-background-color: white; -fx-border-color: #d9e2e7; -fx-border-radius: 8; -fx-background-radius: 8; }
+.motion-workspace, .motion-workspace > .viewport { -fx-background-color: #f5f7f8; }
+.review-card { -fx-background-color: rgba(255,255,255,0.94); -fx-background-radius: 12; }
+.radio-button { -fx-padding: 7 2; -fx-text-fill: #233a47; }
+
+.catalog-scroll, .catalog-scroll > .viewport { -fx-background-color: #f5f7f8; }
+.radio-button:disabled { -fx-opacity: 0.82; }

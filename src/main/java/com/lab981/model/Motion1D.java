@@ -41,11 +41,15 @@ public record Motion1D(double initialPosition, double initialVelocity, double ac
     }
 
     public double averageVelocity(double time) {
-        return time == 0 ? Double.NaN : displacement(time) / time;
+        checkTime(time);
+        return time == 0 ? Double.NaN : Math.fma(acceleration / 2, time, initialVelocity);
     }
 
     public double averageSpeed(double time) {
-        return time == 0 ? Double.NaN : distance(time) / time;
+        checkTime(time);
+        if (time == 0) return Double.NaN;
+        double turn = stoppingTime();
+        return turn > 0 && turn < time ? distance(time) / time : Math.abs(averageVelocity(time));
     }
 
     public double averageAcceleration(double time) {

@@ -12,6 +12,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Slider;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
+import com.lab981.model.ReviewSession;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -37,6 +40,8 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
+                assertEquals(8, buttons(root, "catalog.open").size());
+                capture(root, "catalog");
                 buttons(root, "catalog.open").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("measure.title"));
@@ -66,6 +71,11 @@ class DesktopSmokeTest {
                 assertLabel(root, Text.get("measure.correct"));
                 assertLabel(root, "250 cm");
                 capture(root, "measure");
+                enter(fields.get(1), "3.537");
+                assertLabelContains(root, "0.1 m ruler: 2.5 ± 0.05 m");
+                assertLabelContains(root, "0.01 m ruler: 2.54 ± 0.005 m");
+                nodes(root, ScrollPane.class).getFirst().setVvalue(0.4);
+                capture(root, "measure-resolutions");
                 buttons(root, "nav.back").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
@@ -96,6 +106,10 @@ class DesktopSmokeTest {
                 Slider slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(6);
                 assertLabelContains(root, "Position A  18 m");
+                MotionScene motionScene = nodes(root, MotionScene.class).getFirst();
+                ImageView runner = nodes(motionScene, ImageView.class).get(1);
+                double expectedX = 50 + (motionScene.getWidth() - 100) * (18.9 / 19.8);
+                assertEquals(expectedX, runner.getBoundsInParent().getCenterX(), 1e-3);
                 fields = nodes(root, TextField.class);
                 enter(fields.get(5), "3");
                 slider.setValue(6);
@@ -150,6 +164,60 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
+                buttons(root, "catalog.open").get(5).fire();
+                layout(root);
+                assertLabel(root, Text.get("projectile.title"));
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, "v_y  0 m/s");
+                capture(root, "projectile");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, "y  0 m");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0");
+                assertLabelContains(root, "v_y  0 m/s");
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(6).fire();
+                layout(root);
+                assertLabel(root, Text.get("circular.title"));
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(1);
+                assertLabelContains(root, "Period  4 s");
+                assertLabelContains(root, "Frequency  0.25 Hz");
+                capture(root, "circular");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                assertLabelContains(root, Text.get("circular.noPeriod"));
+                enter(fields.get(0), "1e309");
+                assertLabel(root, Text.get("error.number"));
+                assertLabelContains(root, Text.get("circular.noPeriod"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(7).fire();
+                layout(root);
+                assertLabel(root, Text.get("review.title"));
+                assertImages(root, 2);
+                for (ReviewSession.Question question : ReviewSession.Question.values()) {
+                    List<RadioButton> options = nodes(root, RadioButton.class);
+                    int answer = question == ReviewSession.Question.MEASUREMENT ? 0 : question.correctOption();
+                    options.get(answer).fire();
+                    buttons(root, "action.check").getFirst().fire();
+                    assertLabelContains(root, question == ReviewSession.Question.MEASUREMENT
+                            ? "Correct answer:" : "Correct!");
+                    if (question == ReviewSession.Question.ACCELERATION) capture(root, "review");
+                    buttons(root, question == ReviewSession.Question.CIRCULAR ? "review.finish" : "review.next").getFirst().fire();
+                    layout(root);
+                }
+                assertLabel(root, Text.get("review.completed"));
+                assertLabel(root, Text.get("review.score", 7, 8));
+                capture(root, "review-complete");
+                buttons(root, "action.reset").getFirst().fire();
+                assertLabel(root, Text.get("review.progress", 1, 8));
+                assertLabel(root, Text.get("review.score", 0, 8));
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }
@@ -158,9 +226,46 @@ class DesktopSmokeTest {
         Platform.runLater(check);
         try {
             check.get(30, TimeUnit.SECONDS);
+            checkPlayback();
         } finally {
             Platform.exit();
         }
+    }
+
+    private static void checkPlayback() throws Exception {
+        java.util.concurrent.CompletableFuture<Void> outcome = new java.util.concurrent.CompletableFuture<>();
+        Platform.runLater(() -> {
+            Stage stage = new Stage();
+            try {
+                new LabApplication().start(stage);
+                Parent root = stage.getScene().getRoot();
+                layout(root);
+                buttons(root, "catalog.open").get(2).fire();
+                layout(root);
+                List<TextField> fields = nodes(root, TextField.class);
+                enter(fields.get(6), "0.05");
+                Slider slider = nodes(root, Slider.class).getFirst();
+                buttons(root, "motion.play").getFirst().fire();
+                var wait = new javafx.animation.PauseTransition(javafx.util.Duration.millis(400));
+                wait.setOnFinished(event -> {
+                    try {
+                        assertEquals(0.05, slider.getValue(), 1e-12);
+                        assertFalse(buttons(root, "motion.play").getFirst().isDisabled());
+                        assertLabelContains(root, "Position A  0.15 m");
+                        outcome.complete(null);
+                    } catch (Throwable error) {
+                        outcome.completeExceptionally(error);
+                    } finally {
+                        stage.close();
+                    }
+                });
+                wait.play();
+            } catch (Throwable error) {
+                stage.close();
+                outcome.completeExceptionally(error);
+            }
+        });
+        outcome.get(10, TimeUnit.SECONDS);
     }
 
     private static void layout(Parent root) {

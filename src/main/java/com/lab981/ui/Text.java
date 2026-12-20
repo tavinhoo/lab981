@@ -12,6 +12,8 @@ public final class Text {
     private static final Locale LOCALE = Locale.ENGLISH;
     private static final ResourceBundle BUNDLE = ResourceBundle.getBundle("com.lab981.messages", LOCALE);
 
+    private static final java.util.Map<String, Image> IMAGES = new java.util.concurrent.ConcurrentHashMap<>();
+
     private Text() {}
 
     public static String get(String key, Object... args) {
@@ -39,6 +41,7 @@ public final class Text {
     }
 
     public static Image image(String filename) {
-        return new Image(Text.class.getResourceAsStream("/com/lab981/images/" + filename));
+        return IMAGES.computeIfAbsent(filename, name -> new Image(java.util.Objects.requireNonNull(
+                Text.class.getResourceAsStream("/com/lab981/images/" + name))));
     }
 }

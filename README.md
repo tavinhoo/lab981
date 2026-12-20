@@ -1,6 +1,6 @@
 # Lab 981
 
-An offline desktop physics laboratory for Brazilian high-school students in Years 1–3. The first version introduces measurement and one-dimensional motion through prediction, interaction, observation, and explanation.
+Lab 981 is an offline desktop physics laboratory for Brazilian high-school students. Module 1, Foundations and Kinematics, uses illustrated school-court experiments to teach prediction, measurement, observation, and explanation.
 
 ## Requirements
 
@@ -8,59 +8,72 @@ An offline desktop physics laboratory for Brazilian high-school students in Year
 - JDK 21
 - Maven 3.9 or later
 
-Set JAVA_HOME to your JDK installation and include its bin directory on PATH. Maven downloads the JavaFX and testing dependencies on the first build. Once the dependencies are cached, the application and experiments work offline.
+Set JAVA_HOME to your JDK installation and include its bin directory on PATH. Maven downloads JavaFX and other build dependencies on the first build. Once cached, the application and its assets work offline.
 
-## Run
+## Build and run
 
 From the project root:
 
 ```powershell
+mvn verify
 mvn javafx:run
 ```
 
 With cached dependencies:
 
 ```powershell
+mvn -o verify
 mvn -o javafx:run
 ```
 
-## Tests
+## Tests and visual evidence
 
 ```powershell
 mvn test
+mvn verify '-Dlab981.uiSmoke=true'
+mvn -o verify '-Dlab981.uiSmoke=true' '-Dlab981.capture=true'
 ```
 
-Run the desktop smoke test on a machine with a graphical desktop:
+The first command runs the model tests and skips the optional desktop smoke test. Enable the smoke test on a graphical desktop to exercise navigation, experiments, graphs, resets, playback, and the complete review. The capture flag writes JavaFX snapshots to target/visual-evidence. Review screenshots are available under docs/visual-evidence.
 
-```powershell
-mvn test '-Dlab981.uiSmoke=true'
-```
+## Module 1 study order
 
-## Experiments
+| Slice | Activities | Try it |
+| --- | --- | --- |
+| 01 — Foundations | Measure the Court | Enter positions 1 and 3.537 m. The ideal distance is 2.537 m; compare 0.1 m and 0.01 m ruler readings and half-tick uncertainty. Set time to 2.5 s to see 2500 ms. |
+| 02 — Rectilinear motion | Walk the Court; Race Across the Court | Walk +3 and −3 m for 6 m distance and zero displacement. In the race, set observer velocity to 3 m/s to see A at rest in that frame. |
+| 03 — Accelerated motion | Turn Around on the Court | With 6 m/s and −2 m/s² for 6 s, stop at 3 s, return to the start, and compare the signed velocity areas. |
+| 04 — Vertical motion | Toss a Ball Upward | Compare Earth, Moon and Mars. Jump to the highest point to inspect velocity and acceleration, then to impact. Set launch velocity to zero for a drop. |
+| 05 — Motion in a plane | Kick a Ball; Circle the Court | For a horizontal launch, double the initial speed with height fixed and compare impact times and range. With radius 4 m and angular velocity π/2 rad/s, scrub to 1 s in circular motion. |
+| 06 — Review | Kinematics Challenge | Complete eight prediction and interpretation questions. Check each answer to reveal an explanation, advance, and see the score at the end. Reset to try again. |
 
-The experiments are available directly from the Year 1 Foundations and motion catalog.
+Open activities directly from Explore. The catalog follows prerequisite order.
 
-- **Measure the Court** — Drag two markers or enter positions from 0 to 10 m. Compare the same distance in meters, centimeters, and millimeters. Compare 0.1 m and 0.01 m ruler readings, their half-tick uncertainties, order of magnitude, and time in seconds, milliseconds, and minutes. Check a conversion prediction and reset the interval.
-- **Walk the Court** — Set a starting position between −10 and +10 m and add signed moves of up to 20 m, within the track. Compare current position, cumulative distance, and signed displacement. Try traveling 6 m and returning to the start, then reset.
+## Controls and conventions
 
-Numeric fields accept English decimal notation (for example, 2.5), signed values where applicable, and scientific notation (for example, 1e-6). Apply or press Enter to commit. Invalid input shows an inline message and retains the last valid measurement.
-
-- **Race Across the Court** — Set two initial positions and constant velocities, then play or scrub the time slider. Change the observer's initial position and velocity to compare frames. Switch between position and velocity graphs. At zero duration, average speed and velocity are undefined.
-
-- **Turn Around on the Court** — Set initial velocity, signed acceleration and duration. The defaults (6 m/s, −2 m/s², 6 s) stop at 3 s and travel 18 m with zero net displacement. Switch graphs to compare slopes and signed areas.
-
-- **Toss a Ball Upward** — Choose Earth, Moon or Mars, height (0–100 m), and vertical velocity (−30 to +30 m/s). Zero launch velocity models a drop. Use Initial, Apex and Impact controls; the run terminates at ground level. Positive height is upward and acceleration is constant and downward. Air resistance is ignored.
+- Measurement markers can be dragged or entered precisely. Each static bench has reset and challenge feedback.
+- Dynamic experiments use Apply or Enter for parameter changes, Play/Pause, a time slider, a chart selector, and reset. Terminal time is included in the graph sample series. Some benches offer labeled time milestones.
+- Numeric fields accept English decimal and scientific notation, signed values where meaningful, and small finite values. Invalid text and values outside accepted ranges show inline errors and retain the last valid state. Dynamic predictions allow 0.5% relative error (with a small absolute tolerance near zero).
+- SI values are used internally. The positive x direction is right. Vertical positive y is up, with ground at zero; gravity is constant and air resistance is ignored. Circular positive rotation is counterclockwise and uses an overhead view.
+- Position/velocity/acceleration charts display SI units. Position slope is velocity; velocity slope is acceleration. Signed velocity area gives displacement, and signed acceleration area gives change in velocity. Average speed and velocity are undefined at zero duration. Zero angular velocity has no finite period.
+- Measurement marker positions range from 0 to 10 m; walking positions range from −10 to +10 m. Uniform and accelerated initial position is limited to ±100 m, velocity to ±30 m/s, acceleration to ±10 m/s², and duration to 0–30 s. Vertical and projectile initial height is 0–100 m. Projectile launch speed is 0–30 m/s and angle −90° to +90°. Circular radius is 0.1–20 m and angular velocity is ±6 rad/s. Each bench explains its model and accepted input range.
+- Scenery is decorative; calibrated axes, graph series and projections use the analytic model. Vector arrows indicate direction and live numerical readings give magnitudes. The graph range adjusts to the trajectory.
 
 ## Structure
 
-- model — Pure Java measurement and motion rules, validation, and SI unit conversion. Decimal arithmetic preserves small accepted changes. Values outside finite nonzero double representability are rejected at input.
-- experiments — Experiment-specific interaction and scene overlays.
-- ui — Shared workbench, calibrated track, controls, formatting, and resource loading.
-- LabApplication — Catalog and navigation.
-- src/main/resources/com/lab981 — English resource bundle, CSS, and local image assets.
+- model — Pure Java models, validation, SI conversions, bounded graph sampling, and review progression.
+- experiments — Activity-specific controls, model configuration, and explanations.
+- ui — Shared workbench, scene, playback, graph, localization, and image loading.
+- LabApplication — Ordered catalog and navigation.
+- src/main/resources/com/lab981 — English resource bundle, shared JavaFX CSS, and local illustrated assets.
 
-The court illustration and separately stored marker and student images were generated for this project. Measurements use a calibrated straight track over the illustration. The visual-reference brief supplied in the kickoff document guided the artwork.
+The local artwork was generated for this project: school court, overhead court, marker cones, two students, basketball and soccer ball. No network service is needed during a lesson.
 
-## Scope
+## Curriculum references
 
-This release includes the first two experiments in the Year 1 sequence. Later curriculum areas and Portuguese localization are planned for subsequent releases.
+The module uses the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the motion content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
+
+- [BNCC — Ensino Médio](https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf#page=121)
+- [Paraná state high-school curriculum](https://professor.escoladigital.pr.gov.br/sites/professores/arquivos_restritos/files/documento/2022-11/ensino_medio_curriculo_formacao_geral_basica.pdf#page=175)
+
+Later modules will address dynamics, energy and other physics areas. Portuguese localization is planned for a subsequent release.
