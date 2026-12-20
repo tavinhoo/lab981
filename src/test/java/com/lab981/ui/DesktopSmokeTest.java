@@ -11,6 +11,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Slider;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
+import com.lab981.model.ReviewSession;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -36,6 +40,8 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
+                assertEquals(8, buttons(root, "catalog.open").size());
+                capture(root, "catalog");
                 buttons(root, "catalog.open").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("measure.title"));
@@ -47,16 +53,16 @@ class DesktopSmokeTest {
                 assertLabel(root, Text.get("error.number"));
                 assertLabel(root, "0 m");
                 enter(fields.get(0), "7");
-                assertLabel(root, "3.5 m");
+                assertLabel(root, Text.decimalInput("3.5 m"));
                 buttons(root, "action.reset").getFirst().fire();
-                assertLabel(root, "2.5 m");
+                assertLabel(root, Text.decimalInput("2.5 m"));
                 CourtView court = nodes(root, CourtView.class).getFirst();
                 ImageView marker = nodes(court, ImageView.class).get(1);
                 Point2D point = court.localToScene(court.getWidth() / 2, court.trackY());
                 marker.getOnMouseDragged().handle(new MouseEvent(MouseEvent.MOUSE_DRAGGED,
                         point.getX(), point.getY(), point.getX(), point.getY(), MouseButton.PRIMARY, 1,
                         false, false, false, false, true, false, false, false, false, false, null));
-                assertLabel(root, "1.5 m");
+                assertLabel(root, Text.decimalInput("1.5 m"));
                 @SuppressWarnings("unchecked")
                 ComboBox<Unit> unit = nodes(root, ComboBox.class).getFirst();
                 unit.setValue(Unit.MILLIMETERS);
@@ -64,10 +70,16 @@ class DesktopSmokeTest {
                 enter(fields.get(3), "250");
                 assertLabel(root, Text.get("measure.correct"));
                 assertLabel(root, "250 cm");
+                capture(root, "measure");
+                enter(fields.get(1), "3.537");
+                assertLabel(root, Text.get("measure.rulerReading", Text.number(2.5), Text.number(0.05),
+                        Text.number(2.54), Text.number(0.005)));
+                nodes(root, ScrollPane.class).getFirst().setVvalue(0.4);
+                capture(root, "measure-resolutions");
                 buttons(root, "nav.back").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                buttons(root, "catalog.open").getLast().fire();
+                buttons(root, "catalog.open").get(1).fire();
                 layout(root);
                 assertLabel(root, Text.get("walk.title"));
                 assertImages(root, 2);
@@ -83,9 +95,129 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 assertLabel(root, "0 m");
                 assertLabel(root, Text.get("walk.pending"));
+                capture(root, "walk");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
+                buttons(root, "catalog.open").get(2).fire();
+                layout(root);
+                assertLabel(root, Text.get("uniform.title"));
+                assertImages(root, 3);
+                Slider slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(6);
+                assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("18 m"));
+                MotionScene motionScene = nodes(root, MotionScene.class).getFirst();
+                ImageView runner = nodes(motionScene, ImageView.class).get(1);
+                double expectedX = 50 + (motionScene.getWidth() - 100) * (18.9 / 19.8);
+                assertEquals(expectedX, runner.getBoundsInParent().getCenterX(), 1e-3);
+                fields = nodes(root, TextField.class);
+                enter(fields.get(5), "3");
+                slider.setValue(6);
+                assertLabelContains(root, Text.get("uniform.velocityA") + "  " + Text.decimalInput("0 m/s"));
+                buttons(root, "action.reset").getFirst().fire();
+                slider.setValue(6);
+                assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("18 m"));
+                capture(root, "uniform");
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(3).fire();
+                layout(root);
+                assertLabel(root, Text.get("accelerated.title"));
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(3);
+                assertLabelContains(root, Text.get("accelerated.velocity") + "  " + Text.decimalInput("0 m/s"));
+                slider.setValue(6);
+                assertLabelContains(root, Text.get("motion.distance") + "  " + Text.decimalInput("18 m"));
+                assertLabelContains(root, Text.get("walk.delta") + "  " + Text.decimalInput("0 m"));
+                @SuppressWarnings("unchecked")
+                ComboBox<MotionGraph.Chart> chart = nodes(root, ComboBox.class).getFirst();
+                chart.getSelectionModel().select(1);
+                capture(root, "accelerated");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0");
+                slider.setValue(6);
+                assertLabelContains(root, Text.get("motion.distance") + "  " + Text.decimalInput("36 m"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(4).fire();
+                layout(root);
+                assertLabel(root, Text.get("vertical.title"));
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, Text.get("vertical.velocity") + "  " + Text.decimalInput("0 m/s"));
+                assertLabelContains(root, Text.get("accelerated.acceleration") + "  " + Text.decimalInput("-9.81 m/s²"));
+                capture(root, "vertical");
+                @SuppressWarnings("unchecked")
+                ComboBox<MotionWorkbench.Choice> planet = nodes(root, ComboBox.class).stream()
+                        .filter(box -> box.getValue() instanceof MotionWorkbench.Choice).map(box -> (ComboBox<MotionWorkbench.Choice>) box)
+                        .findFirst().orElseThrow();
+                planet.getSelectionModel().select(1);
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, Text.get("accelerated.acceleration") + "  " + Text.decimalInput("-1.62 m/s²"));
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, Text.get("vertical.heightNow") + "  " + Text.decimalInput("0 m"));
+                assertLabelContains(root, Text.get("vertical.impact"));
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, Text.get("vertical.heightNow") + "  " + Text.decimalInput("0 m"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(5).fire();
+                layout(root);
+                assertLabel(root, Text.get("projectile.title"));
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, Text.get("plane.vy") + "  " + Text.decimalInput("0 m/s"));
+                capture(root, "projectile");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, Text.get("plane.y") + "  " + Text.decimalInput("0 m"));
+                fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0");
+                assertLabelContains(root, Text.get("plane.vy") + "  " + Text.decimalInput("0 m/s"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(6).fire();
+                layout(root);
+                assertLabel(root, Text.get("circular.title"));
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(1);
+                assertLabelContains(root, Text.get("circular.period") + "  " + Text.decimalInput("4 s"));
+                assertLabelContains(root, Text.get("circular.frequency") + "  " + Text.decimalInput("0.25 Hz"));
+                capture(root, "circular");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                assertLabelContains(root, Text.get("circular.noPeriod"));
+                enter(fields.get(0), "1e309");
+                assertLabel(root, Text.get("error.number"));
+                assertLabelContains(root, Text.get("circular.noPeriod"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(7).fire();
+                layout(root);
+                assertLabel(root, Text.get("review.title"));
+                assertImages(root, 2);
+                for (ReviewSession.Question question : ReviewSession.Question.values()) {
+                    List<RadioButton> options = nodes(root, RadioButton.class);
+                    int answer = question == ReviewSession.Question.MEASUREMENT ? 0 : question.correctOption();
+                    options.get(answer).fire();
+                    buttons(root, "action.check").getFirst().fire();
+                    assertLabelContains(root, question == ReviewSession.Question.MEASUREMENT
+                            ? Text.get("review.incorrect", "", "").split(":")[0] : Text.get("review.correct", "", "").strip());
+                    if (question == ReviewSession.Question.ACCELERATION) capture(root, "review");
+                    buttons(root, question == ReviewSession.Question.CIRCULAR ? "review.finish" : "review.next").getFirst().fire();
+                    layout(root);
+                }
+                assertLabel(root, Text.get("review.completed"));
+                assertLabel(root, Text.get("review.score", 7, 8));
+                capture(root, "review-complete");
+                buttons(root, "action.reset").getFirst().fire();
+                assertLabel(root, Text.get("review.progress", 1, 8));
+                assertLabel(root, Text.get("review.score", 0, 8));
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }
@@ -94,9 +226,46 @@ class DesktopSmokeTest {
         Platform.runLater(check);
         try {
             check.get(30, TimeUnit.SECONDS);
+            checkPlayback();
         } finally {
             Platform.exit();
         }
+    }
+
+    private static void checkPlayback() throws Exception {
+        java.util.concurrent.CompletableFuture<Void> outcome = new java.util.concurrent.CompletableFuture<>();
+        Platform.runLater(() -> {
+            Stage stage = new Stage();
+            try {
+                new LabApplication().start(stage);
+                Parent root = stage.getScene().getRoot();
+                layout(root);
+                buttons(root, "catalog.open").get(2).fire();
+                layout(root);
+                List<TextField> fields = nodes(root, TextField.class);
+                enter(fields.get(6), "0.05");
+                Slider slider = nodes(root, Slider.class).getFirst();
+                buttons(root, "motion.play").getFirst().fire();
+                var wait = new javafx.animation.PauseTransition(javafx.util.Duration.millis(400));
+                wait.setOnFinished(event -> {
+                    try {
+                        assertEquals(0.05, slider.getValue(), 1e-12);
+                        assertFalse(buttons(root, "motion.play").getFirst().isDisabled());
+                        assertLabelContains(root, Text.get("uniform.positionA") + "  " + Text.decimalInput("0.15 m"));
+                        outcome.complete(null);
+                    } catch (Throwable error) {
+                        outcome.completeExceptionally(error);
+                    } finally {
+                        stage.close();
+                    }
+                });
+                wait.play();
+            } catch (Throwable error) {
+                stage.close();
+                outcome.completeExceptionally(error);
+            }
+        });
+        outcome.get(10, TimeUnit.SECONDS);
     }
 
     private static void layout(Parent root) {
@@ -105,13 +274,33 @@ class DesktopSmokeTest {
     }
 
     private static void enter(TextField input, String value) {
-        input.setText(value);
+        input.setText(Text.decimalInput(value));
         input.fireEvent(new ActionEvent());
     }
 
     private static void assertLabel(Parent root, String expected) {
         assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().equals(expected)),
                 () -> "Missing label: " + expected);
+    }
+
+    private static void assertLabelContains(Parent root, String expected) {
+        assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().contains(expected)),
+                () -> "Missing reading: " + expected);
+    }
+
+    private static void capture(Parent root, String name) throws java.io.IOException {
+        if (!Boolean.getBoolean("lab981.capture")) return;
+        layout(root);
+        var snapshot = root.snapshot(null, null);
+        int width = (int) snapshot.getWidth(), height = (int) snapshot.getHeight();
+        var image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var reader = snapshot.getPixelReader();
+        int[] pixels = new int[width * height];
+        reader.getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 0, width);
+        image.setRGB(0, 0, width, height, pixels, 0, width);
+        var directory = java.nio.file.Path.of("target", "visual-evidence");
+        java.nio.file.Files.createDirectories(directory);
+        javax.imageio.ImageIO.write(image, "png", directory.resolve(name + ".png").toFile());
     }
 
     private static void assertImages(Parent root, int minimum) {

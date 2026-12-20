@@ -2,6 +2,12 @@ package com.lab981;
 
 import com.lab981.experiments.MeasureExperiment;
 import com.lab981.experiments.WalkExperiment;
+import com.lab981.experiments.UniformExperiment;
+import com.lab981.experiments.AccelerationExperiment;
+import com.lab981.experiments.VerticalExperiment;
+import com.lab981.experiments.ProjectileExperiment;
+import com.lab981.experiments.CircularExperiment;
+import com.lab981.experiments.ReviewExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -10,6 +16,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.image.ImageView;
@@ -38,6 +45,7 @@ public final class LabApplication extends Application {
         Scene scene = new Scene(shell, 1240, 800);
         scene.getStylesheets().add(getClass().getResource("/com/lab981/theme.css").toExternalForm());
         stage.setTitle(Text.get("app.title"));
+        stage.getIcons().add(brandImage("lab-981-icon.png"));
         stage.setMinWidth(900);
         stage.setMinHeight(620);
         stage.setScene(scene);
@@ -47,38 +55,62 @@ public final class LabApplication extends Application {
     private void catalog() {
         back.setVisible(false);
         back.setManaged(false);
-        VBox content = new VBox(18,
+        ImageView logo = new ImageView(brandImage("lab-981-logo.png"));
+        logo.setFitHeight(96);
+        logo.setPreserveRatio(true);
+        logo.setAccessibleText(Text.get("app.title"));
+        VBox introduction = new VBox(6,
                 Controls.label(Text.get("catalog.title"), "page-title"),
-                Controls.label(Text.get("catalog.subtitle"), "muted"),
+                Controls.label(Text.get("catalog.subtitle"), "muted"));
+        HBox header = new HBox(20, logo, introduction);
+        header.setAlignment(Pos.CENTER_LEFT);
+        VBox content = new VBox(12, header,
                 Controls.label(Text.get("catalog.year"), "eyebrow"),
                 Controls.label(Text.get("catalog.area"), "section-title"));
-        content.setPadding(new Insets(34, 48, 34, 48));
-        FlowPane cards = new FlowPane(22, 22,
+        content.setPadding(new Insets(22, 40, 22, 40));
+        FlowPane cards = new FlowPane(18, 16,
                 card("measure", "marker-blue.png", () -> open(new MeasureExperiment().view())),
-                card("walk", "student.png", () -> open(new WalkExperiment().view())));
+                card("walk", "student.png", () -> open(new WalkExperiment().view())),
+                card("uniform", "student.png", () -> open(new UniformExperiment().view())),
+                card("accelerated", "student-b.png", () -> open(new AccelerationExperiment().view())),
+                card("vertical", "basketball.png", () -> open(new VerticalExperiment().view())),
+                card("projectile", "soccer-ball.png", () -> open(new ProjectileExperiment().view())),
+                card("circular", "basketball.png", () -> open(new CircularExperiment().view())),
+                card("review", "marker-blue.png", () -> open(new ReviewExperiment().view())));
         content.getChildren().add(cards);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("catalog-scroll");
         shell.setCenter(scroll);
+    }
+
+    private javafx.scene.image.Image brandImage(String file) {
+        return new javafx.scene.image.Image(getClass().getResource("/com/lab981/branding/" + file).toExternalForm());
     }
 
     private VBox card(String prefix, String asset, Runnable action) {
         ImageView image = new ImageView(Text.image(asset));
-        image.setFitWidth(86);
-        image.setFitHeight(100);
+        image.setFitWidth(58);
+        image.setFitHeight(58);
         image.setPreserveRatio(true);
         HBox illustration = new HBox(image);
         illustration.setAlignment(Pos.CENTER);
         illustration.getStyleClass().add("card-art");
-        VBox card = new VBox(12, illustration,
+        illustration.setMinWidth(74);
+        illustration.setPrefWidth(74);
+        VBox titles = new VBox(3,
                 Controls.label(Text.get(prefix + ".topic"), "eyebrow"),
-                Controls.label(Text.get(prefix + ".title"), "card-title"),
-                Controls.label(Text.get(prefix + ".description"), "muted"),
-                Controls.button("catalog.open", "primary", action));
+                Controls.label(Text.get(prefix + ".title"), "card-title"));
+        HBox.setHgrow(titles, Priority.ALWAYS);
+        HBox header = new HBox(12, illustration, titles);
+        header.setAlignment(Pos.CENTER_LEFT);
+        Label description = Controls.label(Text.get(prefix + ".description"), "muted");
+        description.setMinHeight(36);
+        VBox card = new VBox(8, header, description, Controls.button("catalog.open", "primary", action));
         card.getStyleClass().add("catalog-card");
-        card.setPadding(new Insets(22));
-        card.setMaxWidth(480);
-        card.setPrefWidth(460);
+        card.setPadding(new Insets(14));
+        card.setMaxWidth(345);
+        card.setPrefWidth(345);
         HBox.setHgrow(card, Priority.ALWAYS);
         return card;
     }

@@ -41,7 +41,7 @@ public final class Controls {
             this.max = max;
             Runnable commit = () -> {
                 try {
-                    BigDecimal value = Numbers.parse(input.getText(), min, max);
+                    BigDecimal value = Numbers.parse(Text.canonicalInput(input.getText()), min, max);
                     consumer.accept(value);
                     error.setText("");
                 } catch (IllegalArgumentException ex) {
@@ -66,7 +66,11 @@ public final class Controls {
         }
 
         public void setValue(BigDecimal value) {
-            input.setText(value.stripTrailingZeros().toString());
+            BigDecimal normalized = value.stripTrailingZeros();
+            BigDecimal absolute = normalized.abs();
+            boolean scientific = absolute.signum() != 0 && (absolute.compareTo(new BigDecimal("0.001")) < 0
+                    || absolute.compareTo(new BigDecimal("1000000")) >= 0);
+            input.setText(Text.decimalInput(scientific ? normalized.toString() : normalized.toPlainString()));
             error.setText("");
         }
 
