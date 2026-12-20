@@ -106,6 +106,26 @@ class DesktopSmokeTest {
                 capture(root, "uniform");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
+                buttons(root, "catalog.open").get(3).fire();
+                layout(root);
+                assertLabel(root, Text.get("accelerated.title"));
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(3);
+                assertLabelContains(root, "Instantaneous velocity  0 m/s");
+                slider.setValue(6);
+                assertLabelContains(root, "Distance traveled  18 m");
+                assertLabelContains(root, "Displacement  0 m");
+                @SuppressWarnings("unchecked")
+                ComboBox<MotionGraph.Chart> chart = nodes(root, ComboBox.class).getFirst();
+                chart.getSelectionModel().select(1);
+                capture(root, "accelerated");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0");
+                slider.setValue(6);
+                assertLabelContains(root, "Distance traveled  36 m");
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }

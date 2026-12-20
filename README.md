@@ -47,6 +47,8 @@ Numeric fields accept English decimal notation (for example, 2.5), signed values
 
 - **Race Across the Court** — Set two initial positions and constant velocities, then play or scrub the time slider. Change the observer's initial position and velocity to compare frames. Switch between position and velocity graphs. At zero duration, average speed and velocity are undefined.
 
+- **Turn Around on the Court** — Set initial velocity, signed acceleration and duration. The defaults (6 m/s, −2 m/s², 6 s) stop at 3 s and travel 18 m with zero net displacement. Switch graphs to compare slopes and signed areas.
+
 ## Structure
 
 - model — Pure Java measurement and motion rules, validation, and SI unit conversion. Decimal arithmetic preserves small accepted changes. Values outside finite nonzero double representability are rejected at input.

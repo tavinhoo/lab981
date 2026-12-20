@@ -10,7 +10,8 @@ import javafx.scene.paint.Color;
 
 public final class MotionGraph extends Pane {
     public record Series(String label, DoubleUnaryOperator values, Color color) {}
-    public record Chart(String label, List<Series> series) {
+    public record Chart(String label, List<Series> series, boolean shadeArea) {
+        public Chart(String label, List<Series> series) { this(label, series, false); }
         @Override public String toString() { return label; }
     }
     private record Plot(Series series, List<Samples.Point> points) {}
@@ -21,6 +22,7 @@ public final class MotionGraph extends Pane {
     private double min;
     private double max;
     private double time;
+    private boolean shadeArea;
 
     public MotionGraph() {
         setMinHeight(155);
@@ -31,6 +33,7 @@ public final class MotionGraph extends Pane {
 
     public void configure(Chart chart, double duration) {
         this.duration = duration;
+        this.shadeArea = chart.shadeArea();
         plots = chart.series().stream().map(series -> new Plot(series, Samples.evaluate(duration, series.values()))).toList();
         min = Math.min(0, plots.stream().flatMap(plot -> plot.points().stream()).mapToDouble(Samples.Point::value).min().orElse(0));
         max = Math.max(0, plots.stream().flatMap(plot -> plot.points().stream()).mapToDouble(Samples.Point::value).max().orElse(0));
@@ -73,12 +76,24 @@ public final class MotionGraph extends Pane {
             g.fillText(Text.number(t), x(t) - 7, getHeight() - 12);
         }
         g.fillText(Text.get("motion.timeAxis"), getWidth() - 90, getHeight() - 2);
+        g.setStroke(Color.web("#8299a5"));
+        g.strokeLine(x(0), y(0), x(duration), y(0));
         double legendX = 62;
         for (Plot plot : plots) {
             g.setStroke(plot.series().color());
             g.setFill(plot.series().color());
             g.fillText(plot.series().label(), legendX, 16);
             legendX += Math.max(95, plot.series().label().length() * 7);
+            if (shadeArea && duration > 0) {
+                Color color = plot.series().color();
+                g.setFill(new Color(color.getRed(), color.getGreen(), color.getBlue(), 0.18));
+                g.beginPath();
+                g.moveTo(x(0), y(0));
+                for (Samples.Point point : plot.points()) g.lineTo(x(point.time()), y(point.value()));
+                g.lineTo(x(duration), y(0));
+                g.closePath();
+                g.fill();
+            }
             g.setLineWidth(2);
             g.beginPath();
             boolean first = true;
