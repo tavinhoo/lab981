@@ -61,10 +61,11 @@ class DesktopSmokeTest {
                 ComboBox<Unit> unit = nodes(root, ComboBox.class).getFirst();
                 unit.setValue(Unit.MILLIMETERS);
                 assertLabel(root, "1500 mm");
-                enter(fields.get(2), "250");
+                enter(fields.get(3), "250");
                 assertLabel(root, Text.get("measure.correct"));
                 assertLabel(root, "250 cm");
                 buttons(root, "nav.back").getFirst().fire();
+                layout(root);
                 assertLabel(root, Text.get("catalog.title"));
                 buttons(root, "catalog.open").getLast().fire();
                 layout(root);
@@ -83,6 +84,7 @@ class DesktopSmokeTest {
                 assertLabel(root, "0 m");
                 assertLabel(root, Text.get("walk.pending"));
                 buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
                 assertLabel(root, Text.get("catalog.title"));
             } finally {
                 stage.close();
