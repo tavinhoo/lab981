@@ -11,6 +11,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Slider;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -64,10 +65,11 @@ class DesktopSmokeTest {
                 enter(fields.get(3), "250");
                 assertLabel(root, Text.get("measure.correct"));
                 assertLabel(root, "250 cm");
+                capture(root, "measure");
                 buttons(root, "nav.back").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                buttons(root, "catalog.open").getLast().fire();
+                buttons(root, "catalog.open").get(1).fire();
                 layout(root);
                 assertLabel(root, Text.get("walk.title"));
                 assertImages(root, 2);
@@ -83,9 +85,27 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 assertLabel(root, "0 m");
                 assertLabel(root, Text.get("walk.pending"));
+                capture(root, "walk");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
+                buttons(root, "catalog.open").get(2).fire();
+                layout(root);
+                assertLabel(root, Text.get("uniform.title"));
+                assertImages(root, 3);
+                Slider slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(6);
+                assertLabelContains(root, "Position A  18 m");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(5), "3");
+                slider.setValue(6);
+                assertLabelContains(root, "Velocity A  0 m/s");
+                buttons(root, "action.reset").getFirst().fire();
+                slider.setValue(6);
+                assertLabelContains(root, "Position A  18 m");
+                capture(root, "uniform");
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }
@@ -112,6 +132,26 @@ class DesktopSmokeTest {
     private static void assertLabel(Parent root, String expected) {
         assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().equals(expected)),
                 () -> "Missing label: " + expected);
+    }
+
+    private static void assertLabelContains(Parent root, String expected) {
+        assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().contains(expected)),
+                () -> "Missing reading: " + expected);
+    }
+
+    private static void capture(Parent root, String name) throws java.io.IOException {
+        if (!Boolean.getBoolean("lab981.capture")) return;
+        layout(root);
+        var snapshot = root.snapshot(null, null);
+        int width = (int) snapshot.getWidth(), height = (int) snapshot.getHeight();
+        var image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        var reader = snapshot.getPixelReader();
+        int[] pixels = new int[width * height];
+        reader.getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(), pixels, 0, width);
+        image.setRGB(0, 0, width, height, pixels, 0, width);
+        var directory = java.nio.file.Path.of("target", "visual-evidence");
+        java.nio.file.Files.createDirectories(directory);
+        javax.imageio.ImageIO.write(image, "png", directory.resolve(name + ".png").toFile());
     }
 
     private static void assertImages(Parent root, int minimum) {

@@ -33,3 +33,4 @@
 .challenge { -fx-background-color: #fbede6; -fx-background-radius: 8; -fx-padding: 12; -fx-text-fill: #92432c; -fx-font-weight: bold; }
 .feedback { -fx-text-fill: #246b99; }
 .error { -fx-text-fill: #ad3d31; -fx-font-size: 12px; }
+.graph { -fx-background-color: white; -fx-border-color: #d9e2e7; -fx-border-radius: 8; -fx-background-radius: 8; }

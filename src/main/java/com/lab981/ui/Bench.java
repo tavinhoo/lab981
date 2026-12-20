@@ -1,6 +1,7 @@
 package com.lab981.ui;
 
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -8,7 +9,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public final class Bench extends BorderPane {
-    public Bench(String prefix, CourtView court, VBox tools) {
+    public Bench(String prefix, Node court, VBox tools) {
         super();
         setPadding(new Insets(24, 30, 24, 30));
         VBox heading = new VBox(5,

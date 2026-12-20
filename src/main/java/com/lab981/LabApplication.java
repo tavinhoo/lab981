@@ -2,6 +2,7 @@ package com.lab981;
 
 import com.lab981.experiments.MeasureExperiment;
 import com.lab981.experiments.WalkExperiment;
+import com.lab981.experiments.UniformExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -55,7 +56,8 @@ public final class LabApplication extends Application {
         content.setPadding(new Insets(34, 48, 34, 48));
         FlowPane cards = new FlowPane(22, 22,
                 card("measure", "marker-blue.png", () -> open(new MeasureExperiment().view())),
-                card("walk", "student.png", () -> open(new WalkExperiment().view())));
+                card("walk", "student.png", () -> open(new WalkExperiment().view())),
+                card("uniform", "student.png", () -> open(new UniformExperiment().view())));
         content.getChildren().add(cards);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
