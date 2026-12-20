@@ -150,6 +150,34 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
+                buttons(root, "catalog.open").get(5).fire();
+                layout(root);
+                assertLabel(root, Text.get("projectile.title"));
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, "v_y  0 m/s");
+                capture(root, "projectile");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, "y  0 m");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0");
+                assertLabelContains(root, "v_y  0 m/s");
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(6).fire();
+                layout(root);
+                assertLabel(root, Text.get("circular.title"));
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(1);
+                assertLabelContains(root, "Period  4 s");
+                assertLabelContains(root, "Frequency  0.25 Hz");
+                capture(root, "circular");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                assertLabelContains(root, Text.get("circular.noPeriod"));
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }

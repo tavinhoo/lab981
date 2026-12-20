@@ -82,6 +82,11 @@ public final class MotionWorkbench {
         this.factory = factory;
     }
 
+    public MotionWorkbench withTopDownCourt() {
+        scene.useTopDownCourt();
+        return this;
+    }
+
     public Node view() {
         VBox tools = new VBox(12, Controls.label(Text.get("tools.title"), "section-title"),
                 Controls.label(Text.get(prefix + ".assumptions"), "muted"),

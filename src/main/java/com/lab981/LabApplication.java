@@ -5,6 +5,8 @@ import com.lab981.experiments.WalkExperiment;
 import com.lab981.experiments.UniformExperiment;
 import com.lab981.experiments.AccelerationExperiment;
 import com.lab981.experiments.VerticalExperiment;
+import com.lab981.experiments.ProjectileExperiment;
+import com.lab981.experiments.CircularExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -61,7 +63,9 @@ public final class LabApplication extends Application {
                 card("walk", "student.png", () -> open(new WalkExperiment().view())),
                 card("uniform", "student.png", () -> open(new UniformExperiment().view())),
                 card("accelerated", "student-b.png", () -> open(new AccelerationExperiment().view())),
-                card("vertical", "basketball.png", () -> open(new VerticalExperiment().view())));
+                card("vertical", "basketball.png", () -> open(new VerticalExperiment().view())),
+                card("projectile", "soccer-ball.png", () -> open(new ProjectileExperiment().view())),
+                card("circular", "basketball.png", () -> open(new CircularExperiment().view())));
         content.getChildren().add(cards);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);

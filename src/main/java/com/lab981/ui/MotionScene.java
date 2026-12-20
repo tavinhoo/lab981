@@ -20,14 +20,21 @@ public final class MotionScene extends Pane {
     private final Canvas annotations = new Canvas();
     private final List<Track> tracks = new ArrayList<>();
     private double xMin, xMax, yMin, yMax;
+    private double dataXMin, dataXMax, dataYMin, dataYMax;
     private double time;
     private boolean plane;
     private boolean verticalOnly;
+    private boolean topDown;
 
     public MotionScene() {
         setMinSize(400, 210);
         setPrefSize(760, 400);
         getChildren().addAll(background, paths, annotations);
+    }
+
+    public void useTopDownCourt() {
+        background.setImage(Text.image("court-top.png"));
+        topDown = true;
     }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
@@ -44,17 +51,20 @@ public final class MotionScene extends Pane {
             }
             ImageView sprite = new ImageView(Text.image(body.asset()));
             sprite.setPreserveRatio(true);
-            sprite.setFitHeight(plane ? 42 : 65);
-            sprite.setFitWidth(plane ? 42 : 65);
+            sprite.setFitHeight(topDown ? 32 : plane ? 42 : 65);
+            sprite.setFitWidth(topDown ? 32 : plane ? 42 : 65);
             tracks.add(new Track(body, positions, sprite));
             getChildren().add(sprite);
         }
+        dataXMin = xMin; dataXMax = xMax;
+        dataYMin = yMin; dataYMax = yMax;
         verticalOnly = plane && xMax == xMin;
         if (xMax == xMin) { xMin -= 1; xMax += 1; }
         if (yMax == yMin) { yMin -= 1; yMax += 1; }
         double xPad = (xMax - xMin) * 0.05;
         double yPad = (yMax - yMin) * 0.05;
         xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+        if (topDown) annotations.toFront();
         drawPaths();
         drawMoving();
     }
@@ -101,20 +111,24 @@ public final class MotionScene extends Pane {
         } else {
             g.strokeLine(x(xMin), y(0), x(xMax), y(0));
             g.fillText(Text.get("motion.xAxis"), x(xMax) - 32, y(0) - 12);
-            for (int i = 0; i <= 4; i++) {
-                double value = xMin + (xMax - xMin) * i / 4;
+            int xTicks = Math.max(1, Math.min(4, (int) ((x(xMax) - x(xMin)) / 70)));
+            for (int i = 0; i <= xTicks; i++) {
+                double value = dataXMin + (dataXMax - dataXMin) * i / xTicks;
                 g.strokeLine(x(value), y(0) - 4, x(value), y(0) + 4);
                 g.fillText(Text.axis(value), x(value) - 12, y(0) + 18);
+                if (dataXMin == dataXMax) break;
             }
         }
         if (plane) {
             g.strokeLine(x(0), y(yMin), x(0), y(yMax));
             g.fillText(Text.get("motion.yAxis"), x(0) + 6, y(yMax) - 5);
-            for (int i = 0; i <= 4; i++) {
-                double tickMin = verticalOnly ? 0 : yMin;
-                double value = tickMin + (yMax - tickMin) * i / 4;
+            int yTicks = Math.max(1, Math.min(4, (int) ((y(yMin) - y(yMax)) / 35)));
+            for (int i = 0; i <= yTicks; i++) {
+                double value = dataYMin + (dataYMax - dataYMin) * i / yTicks;
+                if (value == 0 && !verticalOnly) continue;
                 g.strokeLine(x(0) - 5, y(value), x(0) + 5, y(value));
                 g.fillText(Text.axis(value), x(0) - 45, y(value) + 4);
+                if (dataYMin == dataYMax) break;
             }
             g.setFill(Color.web("#246b99"));
             g.fillText(Text.get("motion.velocityVector"), 28, 25);
@@ -147,7 +161,7 @@ public final class MotionScene extends Pane {
             ImageView sprite = track.sprite();
             sprite.setScaleX(state.vx() < 0 ? -1 : 1);
             sprite.relocate(px - sprite.getBoundsInLocal().getWidth() / 2,
-                    py - sprite.getBoundsInLocal().getHeight() - offset);
+                    py - sprite.getBoundsInLocal().getHeight() * (topDown ? 0.5 : 1) - offset);
             g.setFill(track.body().color());
             g.fillOval(px - 4, py - 4, 8, 8);
             g.fillText(track.body().label(), px + 24, py - 10 - offset);
@@ -157,6 +171,17 @@ public final class MotionScene extends Pane {
                 g.strokeLine(px, py, px, py - offset);
             }
             if (plane) {
+                if (!verticalOnly) {
+                    g.setStroke(Color.web("#7896a7"));
+                    g.setLineWidth(1);
+                    g.setLineDashes(4, 4);
+                    g.strokeLine(px, py, px, y(0));
+                    g.strokeLine(px, py, x(0), py);
+                    g.setLineDashes();
+                    g.setFill(Color.web("#7896a7"));
+                    g.fillOval(px - 3, y(0) - 3, 6, 6);
+                    g.fillOval(x(0) - 3, py - 3, 6, 6);
+                }
                 vector(g, px, py, state.vx(), state.vy(), Color.web("#246b99"));
                 vector(g, px, py, state.ax(), state.ay(), Color.web("#b65a3d"));
             }

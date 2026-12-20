@@ -51,6 +51,9 @@ Numeric fields accept English decimal notation (for example, 2.5), signed values
 
 - **Toss a Ball Upward** — Choose Earth, Moon or Mars, height (0–100 m), and vertical velocity (−30 to +30 m/s). Zero launch velocity models a drop. Use Initial, Apex and Impact controls; the run terminates at ground level. Positive height is upward and acceleration is constant and downward. Air resistance is ignored.
 
+- **Kick a Ball** — Set launch height, speed (0–30 m/s) and angle (−90° to +90°). The dots and dashed projection lines share the same time as the projectile. Try 0° and change speed: the time of flight stays the same for a fixed height. Earth gravity is constant; no air resistance.
+- **Circle the Court** — Choose radius (0.1–20 m), signed angular velocity (±6 rad/s) and duration (0–30 s). Positive rotation is counterclockwise. Compare position, velocity and acceleration components. Zero angular velocity is stationary, with no finite period.
+
 ## Structure
 
 - model — Pure Java measurement and motion rules, validation, and SI unit conversion. Decimal arithmetic preserves small accepted changes. Values outside finite nonzero double representability are rejected at input.
