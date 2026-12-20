@@ -1,0 +1,162 @@
+package com.lab981.ui;
+
+import com.lab981.model.Samples;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.DoubleFunction;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+
+/** Calibrated coordinates independent of the decorative background. */
+public final class MotionScene extends Pane {
+    public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
+    public record Body(String asset, String label, DoubleFunction<Position> at, Color color) {}
+    private record Track(Body body, List<Position> path, ImageView sprite) {}
+    private final ImageView background = new ImageView(Text.image("court.png"));
+    private final Canvas paths = new Canvas();
+    private final Canvas annotations = new Canvas();
+    private final List<Track> tracks = new ArrayList<>();
+    private double xMin, xMax, yMin, yMax;
+    private double time;
+    private boolean plane;
+
+    public MotionScene() {
+        setMinSize(400, 210);
+        setPrefSize(760, 400);
+        getChildren().addAll(background, paths, annotations);
+    }
+
+    public void configure(List<Body> bodies, double duration, boolean plane) {
+        this.plane = plane;
+        getChildren().removeAll(tracks.stream().map(Track::sprite).toList());
+        tracks.clear();
+        xMin = xMax = yMin = yMax = 0;
+        for (Body body : bodies) {
+            List<Position> positions = Samples.evaluate(duration, t -> t).stream()
+                    .map(sample -> body.at().apply(sample.time())).toList();
+            for (Position position : positions) {
+                xMin = Math.min(xMin, position.x()); xMax = Math.max(xMax, position.x());
+                yMin = Math.min(yMin, position.y()); yMax = Math.max(yMax, position.y());
+            }
+            ImageView sprite = new ImageView(Text.image(body.asset()));
+            sprite.setPreserveRatio(true);
+            sprite.setFitHeight(plane ? 42 : 65);
+            sprite.setFitWidth(plane ? 42 : 65);
+            tracks.add(new Track(body, positions, sprite));
+            getChildren().add(sprite);
+        }
+        if (xMax == xMin) { xMin -= 1; xMax += 1; }
+        if (yMax == yMin) { yMin -= 1; yMax += 1; }
+        double xPad = (xMax - xMin) * 0.05;
+        double yPad = (yMax - yMin) * 0.05;
+        xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+        drawPaths();
+        drawMoving();
+    }
+
+    public void setTime(double time) {
+        this.time = time;
+        drawMoving();
+    }
+
+    @Override protected void layoutChildren() {
+        background.setFitWidth(getWidth()); background.setFitHeight(getHeight());
+        paths.setWidth(getWidth()); paths.setHeight(getHeight());
+        annotations.setWidth(getWidth()); annotations.setHeight(getHeight());
+        drawPaths();
+        drawMoving();
+    }
+
+    private double scale() {
+        return Math.min((getWidth() - 110) / (xMax - xMin), (getHeight() - 100) / (yMax - yMin));
+    }
+
+    private double x(double value) {
+        double factor = plane ? scale() : (getWidth() - 100) / (xMax - xMin);
+        return getWidth() / 2 + (value - (xMin + xMax) / 2) * factor;
+    }
+
+    private double y(double value) {
+        return plane ? getHeight() / 2 - (value - (yMin + yMax) / 2) * scale() : getHeight() * 0.78;
+    }
+
+    private void drawPaths() {
+        if (tracks.isEmpty() || getWidth() < 100 || getHeight() < 100) return;
+        GraphicsContext g = paths.getGraphicsContext2D();
+        g.clearRect(0, 0, getWidth(), getHeight());
+        g.setFill(Color.rgb(255, 255, 255, 0.78));
+        if (plane) g.fillRoundRect(16, 12, getWidth() - 32, getHeight() - 24, 10, 10);
+        else g.fillRoundRect(16, y(0) - 82, getWidth() - 32, 114, 10, 10);
+        g.setStroke(Color.web("#8299a5"));
+        g.setFill(Color.web("#334e60"));
+        g.setLineWidth(1);
+        g.strokeLine(x(xMin), y(0), x(xMax), y(0));
+        g.fillText(Text.get("motion.xAxis"), x(xMax) - 32, y(0) - 12);
+        for (int i = 0; i <= 4; i++) {
+            double value = xMin + (xMax - xMin) * i / 4;
+            g.strokeLine(x(value), y(0) - 4, x(value), y(0) + 4);
+            g.fillText(Text.number(value), x(value) - 12, y(0) + 18);
+        }
+        if (plane) {
+            g.strokeLine(x(0), y(yMin), x(0), y(yMax));
+            g.fillText(Text.get("motion.yAxis"), x(0) + 6, y(yMax));
+        }
+        for (Track track : tracks) {
+            g.setStroke(track.body().color());
+            g.setLineWidth(2);
+            g.beginPath();
+            boolean first = true;
+            for (Position position : track.path()) {
+                if (first) { g.moveTo(x(position.x()), y(position.y())); first = false; }
+                else g.lineTo(x(position.x()), y(position.y()));
+            }
+            g.stroke();
+        }
+    }
+
+    private void drawMoving() {
+        if (tracks.isEmpty() || getWidth() < 100 || getHeight() < 100) return;
+        GraphicsContext g = annotations.getGraphicsContext2D();
+        g.clearRect(0, 0, getWidth(), getHeight());
+        int lane = 0;
+        for (Track track : tracks) {
+            Position state = track.body().at().apply(time);
+            double px = x(state.x());
+            double py = y(state.y());
+            double offset = plane ? 0 : lane++ * 48;
+            ImageView sprite = track.sprite();
+            sprite.setScaleX(state.vx() < 0 ? -1 : 1);
+            sprite.relocate(px - sprite.getBoundsInLocal().getWidth() / 2,
+                    py - sprite.getBoundsInLocal().getHeight() - offset);
+            g.setFill(track.body().color());
+            g.fillOval(px - 4, py - 4, 8, 8);
+            g.fillText(track.body().label(), px + 24, py - 10 - offset);
+            if (offset > 0) {
+                g.setStroke(track.body().color());
+                g.setLineWidth(1);
+                g.strokeLine(px, py, px, py - offset);
+            }
+            if (plane) {
+                vector(g, px, py, state.vx(), state.vy(), Color.web("#246b99"));
+                vector(g, px, py, state.ax(), state.ay(), Color.web("#b65a3d"));
+            }
+        }
+    }
+
+    private void vector(GraphicsContext g, double px, double py, double dx, double dy, Color color) {
+        double magnitude = Math.hypot(dx, dy);
+        if (magnitude == 0) return;
+        double length = 18 + 34 * magnitude / (1 + magnitude);
+        double ux = dx / magnitude, uy = -dy / magnitude;
+        double tx = px + ux * length, ty = py + uy * length;
+        g.setStroke(color);
+        g.setFill(color);
+        g.setLineWidth(2);
+        g.strokeLine(px, py, tx, ty);
+        g.fillPolygon(new double[]{tx, tx - ux * 9 - uy * 4, tx - ux * 9 + uy * 4},
+                new double[]{ty, ty - uy * 9 + ux * 4, ty - uy * 9 - ux * 4}, 3);
+    }
+}

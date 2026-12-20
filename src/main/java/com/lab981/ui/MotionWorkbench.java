@@ -1,0 +1,176 @@
+package com.lab981.ui;
+
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.DoubleFunction;
+import java.util.function.Function;
+import javafx.animation.AnimationTimer;
+import javafx.geometry.Insets;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+
+public final class MotionWorkbench {
+    public static final Color BLUE = Color.web("#246b99");
+    public static final Color ORANGE = Color.web("#b65a3d");
+    public static final Color GREEN = Color.web("#508263");
+
+    public record Parameter(String key, double initial, double min, double max) {}
+    public record Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
+                      DoubleFunction<String> readings, double answer, String explanation) {}
+
+    private final String prefix;
+    private final List<Parameter> parameters;
+    private final Function<Map<String, Double>, Run> factory;
+    private final Map<String, Double> values = new LinkedHashMap<>();
+    private final Map<String, Controls.NumberField> fields = new LinkedHashMap<>();
+    private final MotionScene scene = new MotionScene();
+    private final MotionGraph graph = new MotionGraph();
+    private final Slider time = new Slider();
+    private final Label clock = Controls.label("", "reading");
+    private final Label readings = Controls.label("", "muted");
+    private final Label feedback = Controls.label("", "feedback");
+    private final ComboBox<MotionGraph.Chart> charts = new ComboBox<>();
+    private final Button play = Controls.button("motion.play", "primary", this::togglePlay);
+    private final Controls.NumberField prediction = new Controls.NumberField("motion.answer", "action.check",
+            BigDecimal.valueOf(-1e12), BigDecimal.valueOf(1e12), this::check);
+    private Run run;
+    private boolean playing;
+    private long previous;
+    private final AnimationTimer timer = new AnimationTimer() {
+        @Override public void handle(long now) {
+            if (previous != 0) {
+                double next = Math.min(run.end(), time.getValue() + (now - previous) / 1e9);
+                time.setValue(next);
+                if (next >= run.end()) pause();
+            }
+            previous = now;
+        }
+    };
+
+    public MotionWorkbench(String prefix, List<Parameter> parameters, Function<Map<String, Double>, Run> factory) {
+        this.prefix = prefix;
+        this.parameters = parameters;
+        this.factory = factory;
+    }
+
+    public Node view() {
+        VBox tools = new VBox(12, Controls.label(Text.get("tools.title"), "section-title"),
+                Controls.label(Text.get(prefix + ".assumptions"), "muted"),
+                Controls.label(Text.get("motion.live"), "section-title"), readings);
+        for (Parameter parameter : parameters) {
+            Controls.NumberField field = new Controls.NumberField(parameter.key(), "action.apply",
+                    BigDecimal.valueOf(parameter.min()), BigDecimal.valueOf(parameter.max()),
+                    value -> update(parameter.key(), value.doubleValue()));
+            fields.put(parameter.key(), field);
+            tools.getChildren().add(field);
+        }
+        tools.getChildren().addAll(Controls.button("action.reset", "secondary", this::reset),
+                Controls.label(Text.get("tools.predict"), "section-title"),
+                Controls.label(Text.get(prefix + ".challenge"), "challenge"), prediction, feedback,
+                Controls.label(Text.get("tools.explain"), "section-title"),
+                Controls.label(Text.get(prefix + ".explain"), "muted"));
+
+        time.setMin(0);
+        time.valueProperty().addListener((obs, oldValue, newValue) -> render(newValue.doubleValue()));
+        charts.setMaxWidth(Double.MAX_VALUE);
+        charts.setOnAction(event -> {
+            if (run != null && charts.getValue() != null) {
+                graph.configure(charts.getValue(), run.end());
+                graph.setTime(time.getValue());
+            }
+        });
+        HBox playback = new HBox(10, play, time, clock);
+        playback.setPadding(new Insets(10, 0, 6, 0));
+        HBox.setHgrow(time, Priority.ALWAYS);
+        VBox work = new VBox(8, scene, playback, charts, graph);
+        VBox.setVgrow(scene, Priority.ALWAYS);
+        work.sceneProperty().addListener((obs, oldScene, newScene) -> { if (newScene == null) pause(); });
+        reset();
+        return new Bench(prefix, work, tools);
+    }
+
+    private void update(String key, double value) {
+        Map<String, Double> candidate = new LinkedHashMap<>(values);
+        candidate.put(key, value);
+        Run next = factory.apply(Map.copyOf(candidate));
+        values.put(key, value);
+        configure(next);
+        prediction.clear();
+        feedback.setText("");
+    }
+
+    private void reset() {
+        values.clear();
+        for (Parameter parameter : parameters) {
+            values.put(parameter.key(), parameter.initial());
+            fields.get(parameter.key()).setValue(BigDecimal.valueOf(parameter.initial()));
+        }
+        configure(factory.apply(Map.copyOf(values)));
+        prediction.clear();
+        feedback.setText("");
+    }
+
+    private void configure(Run next) {
+        pause();
+        time.setValue(0);
+        run = next;
+        time.setMax(run.end());
+        time.setDisable(run.end() == 0);
+        play.setDisable(run.end() == 0);
+        scene.configure(run.bodies(), run.end(), run.plane());
+        int selected = charts.getSelectionModel().getSelectedIndex();
+        charts.getItems().setAll(run.charts());
+        charts.getSelectionModel().select(Math.max(0, Math.min(selected, run.charts().size() - 1)));
+        graph.configure(charts.getValue(), run.end());
+        render(0);
+    }
+
+    private void render(double selected) {
+        if (run == null) return;
+        clock.setText(Text.get("motion.clock", Text.number(selected), Text.number(run.end())));
+        readings.setText(run.readings().apply(selected));
+        scene.setTime(selected);
+        graph.setTime(selected);
+    }
+
+    private void togglePlay() {
+        if (playing) { pause(); return; }
+        if (run.end() == 0) return;
+        if (time.getValue() >= run.end()) time.setValue(0);
+        previous = 0;
+        playing = true;
+        play.setText(Text.get("motion.pause"));
+        timer.start();
+    }
+
+    private void pause() {
+        timer.stop();
+        playing = false;
+        previous = 0;
+        play.setText(Text.get("motion.play"));
+    }
+
+    private void check(BigDecimal value) {
+        boolean correct = Math.abs(value.doubleValue() - run.answer()) <= Math.max(1e-9, Math.abs(run.answer()) * 1e-6);
+        feedback.setText(Text.get(correct ? "motion.correct" : "motion.incorrect", Text.number(run.answer()), run.explanation()));
+        pause();
+        time.setValue(run.end());
+    }
+
+    public static String reading(String key, double value, String unit) {
+        return Text.get(key) + "  " + (Double.isNaN(value) ? Text.get("motion.undefined") : Text.number(value) + " " + unit);
+    }
+
+    public static MotionGraph.Series series(String label, java.util.function.DoubleUnaryOperator values, Color color) {
+        return new MotionGraph.Series(Text.get(label), values, color);
+    }
+}

@@ -38,12 +38,14 @@ mvn test '-Dlab981.uiSmoke=true'
 
 ## Experiments
 
-Both experiments are available directly from the Year 1 Foundations and motion catalog.
+The experiments are available directly from the Year 1 Foundations and motion catalog.
 
 - **Measure the Court** — Drag two markers or enter positions from 0 to 10 m. Compare the same distance in meters, centimeters, and millimeters. Compare 0.1 m and 0.01 m ruler readings, their half-tick uncertainties, order of magnitude, and time in seconds, milliseconds, and minutes. Check a conversion prediction and reset the interval.
 - **Walk the Court** — Set a starting position between −10 and +10 m and add signed moves of up to 20 m, within the track. Compare current position, cumulative distance, and signed displacement. Try traveling 6 m and returning to the start, then reset.
 
 Numeric fields accept English decimal notation (for example, 2.5), signed values where applicable, and scientific notation (for example, 1e-6). Apply or press Enter to commit. Invalid input shows an inline message and retains the last valid measurement.
+
+- **Race Across the Court** — Set two initial positions and constant velocities, then play or scrub the time slider. Change the observer's initial position and velocity to compare frames. Switch between position and velocity graphs. At zero duration, average speed and velocity are undefined.
 
 ## Structure
 

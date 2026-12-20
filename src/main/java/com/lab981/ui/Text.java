@@ -26,6 +26,10 @@ public final class Text {
         return new DecimalFormat(pattern, DecimalFormatSymbols.getInstance(LOCALE)).format(value);
     }
 
+    public static String number(double value) {
+        return number(BigDecimal.valueOf(value));
+    }
+
     public static String meters(BigDecimal value) {
         return number(value) + " m";
     }
