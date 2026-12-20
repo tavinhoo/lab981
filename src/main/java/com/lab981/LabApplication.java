@@ -10,6 +10,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -51,11 +53,13 @@ public final class LabApplication extends Application {
                 Controls.label(Text.get("catalog.year"), "eyebrow"),
                 Controls.label(Text.get("catalog.area"), "section-title"));
         content.setPadding(new Insets(34, 48, 34, 48));
-        HBox cards = new HBox(22,
+        FlowPane cards = new FlowPane(22, 22,
                 card("measure", "marker-blue.png", () -> open(new MeasureExperiment().view())),
                 card("walk", "student.png", () -> open(new WalkExperiment().view())));
         content.getChildren().add(cards);
-        shell.setCenter(content);
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        shell.setCenter(scroll);
     }
 
     private VBox card(String prefix, String asset, Runnable action) {

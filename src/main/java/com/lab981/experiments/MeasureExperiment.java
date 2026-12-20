@@ -2,6 +2,7 @@ package com.lab981.experiments;
 
 import java.math.BigDecimal;
 import com.lab981.model.MeasureModel;
+import com.lab981.model.Measurement;
 import com.lab981.model.Unit;
 import com.lab981.ui.Bench;
 import com.lab981.ui.Controls;
@@ -21,6 +22,11 @@ public final class MeasureExperiment {
     private final Label main = Controls.label("", "reading");
     private final Label conversions = Controls.label("", "muted");
     private final Label feedback = Controls.label("", "feedback");
+    private final Label precision = Controls.label("", "muted");
+    private final Label timeReading = Controls.label("", "muted");
+    private final Label magnitude = Controls.label("", "muted");
+    private final Controls.NumberField duration = new Controls.NumberField("measure.time", "action.apply",
+            BigDecimal.ZERO, BigDecimal.valueOf(3600), this::showTime);
     private final ComboBox<Unit> unit = new ComboBox<>();
     private final Controls.NumberField first = new Controls.NumberField("measure.first", "action.apply",
             MeasureModel.MIN, MeasureModel.MAX, value -> { model.setFirst(value); refresh(); });
@@ -38,12 +44,17 @@ public final class MeasureExperiment {
                 Controls.label(Text.get("tools.title"), "section-title"),
                 first, second,
                 Controls.label(Text.get("measure.reading"), "field-label"),
-                main, Controls.label(Text.get("measure.unit"), "field-label"), unit, conversions,
+                main, Controls.label(Text.get("measure.unit"), "field-label"), unit, conversions, magnitude,
+                Controls.label(Text.get("measure.resolution"), "section-title"), precision,
+                Controls.label(Text.get("measure.resolutionExplanation"), "muted"),
+                Controls.label(Text.get("measure.timeTopic"), "section-title"), duration, timeReading,
                 Controls.button("action.reset", "secondary", this::reset),
                 Controls.label(Text.get("tools.predict"), "section-title"),
                 Controls.label(Text.get("measure.challenge"), "challenge"), prediction, feedback,
                 Controls.label(Text.get("tools.explain"), "section-title"),
                 Controls.label(Text.get("measure.explain"), "muted"));
+        showTime(BigDecimal.valueOf(2.5));
+        duration.setValue(BigDecimal.valueOf(2.5));
         refresh();
         return new Bench("measure", court, tools);
     }
@@ -61,6 +72,8 @@ public final class MeasureExperiment {
         model.reset();
         unit.setValue(Unit.METERS);
         prediction.clear();
+        duration.setValue(BigDecimal.valueOf(2.5));
+        showTime(BigDecimal.valueOf(2.5));
         feedback.setText("");
         refresh();
     }
@@ -79,6 +92,20 @@ public final class MeasureExperiment {
         conversions.setText(Text.number(distance) + " " + Unit.METERS + "\n"
                 + Text.number(Unit.CENTIMETERS.convert(distance)) + " " + Unit.CENTIMETERS + "\n"
                 + Text.number(Unit.MILLIMETERS.convert(distance)) + " " + Unit.MILLIMETERS);
+        magnitude.setText(distance.signum() == 0 ? Text.get("measure.zeroMagnitude")
+                : Text.get("measure.magnitude", distance.stripTrailingZeros().toEngineeringString(),
+                Integer.toString(Measurement.orderOfMagnitude(distance))));
+        precision.setText(Text.get("measure.rulerReading",
+                Text.number(Measurement.reading(distance, new BigDecimal("0.1"))),
+                Text.number(Measurement.uncertainty(new BigDecimal("0.1"))),
+                Text.number(Measurement.reading(distance, new BigDecimal("0.01"))),
+                Text.number(Measurement.uncertainty(new BigDecimal("0.01")))));
+    }
+
+    private void showTime(BigDecimal seconds) {
+        timeReading.setText(Text.get("measure.timeReading", Text.number(seconds),
+                Text.number(Measurement.secondsToMilliseconds(seconds)),
+                Text.number(seconds.divide(BigDecimal.valueOf(60), java.math.MathContext.DECIMAL64))));
     }
 
     private final class MeasureCourt extends CourtView {
