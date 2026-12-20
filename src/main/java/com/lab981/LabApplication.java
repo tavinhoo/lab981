@@ -17,6 +17,9 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.image.ImageView;
@@ -30,13 +33,20 @@ import javafx.stage.Stage;
 public final class LabApplication extends Application {
     private final BorderPane shell = new BorderPane();
     private final Button back = Controls.button("nav.back", "secondary", this::catalog);
+    private final Button explore = Controls.button("nav.catalog", "nav-button", this::catalog);
+    private final MenuButton language = new MenuButton();
 
     @Override
     public void start(Stage stage) {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
+        ToggleGroup languages = new ToggleGroup();
+        RadioMenuItem portuguese = languageOption("Português (Brasil)", "pt-BR", languages);
+        RadioMenuItem english = languageOption("English", "en", languages);
+        language.getItems().addAll(portuguese, english);
+        language.getStyleClass().add("secondary");
         HBox nav = new HBox(18, Controls.label(Text.get("app.title"), "brand"), spacer,
-                back, Controls.button("nav.catalog", "nav-button", this::catalog));
+                language, back, explore);
         nav.setAlignment(Pos.CENTER_LEFT);
         nav.setPadding(new Insets(12, 30, 12, 30));
         nav.getStyleClass().add("top-bar");
@@ -55,6 +65,12 @@ public final class LabApplication extends Application {
     private void catalog() {
         back.setVisible(false);
         back.setManaged(false);
+        language.setVisible(true);
+        language.setManaged(true);
+        back.setText(Text.get("nav.back"));
+        explore.setText(Text.get("nav.catalog"));
+        language.setText(Text.get("nav.language"));
+        language.setAccessibleText(Text.get("nav.language"));
         ImageView logo = new ImageView(brandImage("lab-981-logo.png"));
         logo.setFitHeight(96);
         logo.setPreserveRatio(true);
@@ -82,6 +98,18 @@ public final class LabApplication extends Application {
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
         shell.setCenter(scroll);
+    }
+
+    private RadioMenuItem languageOption(String name, String tag, ToggleGroup group) {
+        RadioMenuItem item = new RadioMenuItem(name);
+        item.setToggleGroup(group);
+        item.setSelected(Text.locale().toLanguageTag().equals(tag));
+        item.setOnAction(event -> {
+            Text.changeLanguage(tag);
+            item.setSelected(true);
+            catalog();
+        });
+        return item;
     }
 
     private javafx.scene.image.Image brandImage(String file) {
@@ -116,6 +144,8 @@ public final class LabApplication extends Application {
     }
 
     private void open(Node experiment) {
+        language.setVisible(false);
+        language.setManaged(false);
         back.setVisible(true);
         back.setManaged(true);
         shell.setCenter(experiment);

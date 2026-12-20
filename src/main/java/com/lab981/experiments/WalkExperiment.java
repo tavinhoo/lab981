@@ -8,6 +8,10 @@ import com.lab981.ui.Controls;
 import com.lab981.ui.CourtView;
 import com.lab981.ui.Text;
 import javafx.scene.Node;
+import javafx.animation.AnimationTimer;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.control.Button;
+import javafx.scene.control.Slider;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
@@ -16,6 +20,21 @@ import javafx.scene.paint.Color;
 
 public final class WalkExperiment {
     private final WalkModel model = new WalkModel();
+    private WalkModel.Sample sample = model.sample(1);
+    private final Slider progress = new Slider(0, 1, 1);
+    private final Button play = Controls.button("motion.play", "primary", this::toggle);
+    private boolean playing;
+    private long previous;
+    private final AnimationTimer timer = new AnimationTimer() {
+        @Override public void handle(long now) {
+            if (previous != 0) {
+                double meters = (now - previous) / 1e9 * 1.5;
+                progress.setValue(Math.min(1, progress.getValue() + meters / model.distance().doubleValue()));
+                if (progress.getValue() == 1) pause();
+            }
+            previous = now;
+        }
+    };
     private final WalkCourt court = new WalkCourt();
     private final Label current = Controls.label("", "reading");
     private final Label distance = Controls.label("", "reading");
@@ -34,9 +53,12 @@ public final class WalkExperiment {
             });
 
     public Node view() {
+        progress.setAccessibleText(Text.get("walk.progress"));
+        progress.valueProperty().addListener((obs, old, value) -> render());
+        court.sceneProperty().addListener((obs, old, scene) -> { if (scene == null) pause(); });
         VBox tools = new VBox(12,
                 Controls.label(Text.get("tools.title"), "section-title"),
-                start, move,
+                start, move, Controls.label(Text.get("walk.progress"), "field-label"), progress, play,
                 Controls.label(Text.get("walk.current"), "field-label"), current,
                 Controls.label(Text.get("walk.distance"), "field-label"), distance,
                 Controls.label(Text.get("walk.displacement"), "field-label"), displacement,
@@ -56,21 +78,46 @@ public final class WalkExperiment {
     }
 
     private void refresh() {
+        pause();
         start.setValue(model.start());
-        current.setText(Text.meters(model.current()));
-        distance.setText(Text.meters(model.distance()));
-        displacement.setText((model.displacement().signum() > 0 ? "+" : "") + Text.meters(model.displacement()));
-        feedback.setText(Text.get(model.challengeComplete() ? "walk.success" : "walk.pending"));
+        progress.setValue(1);
+        play.setDisable(model.distance().signum() == 0);
+        progress.setDisable(play.isDisabled());
+        render();
+    }
+
+    private void pause() {
+        timer.stop();
+        playing = false;
+        previous = 0;
+        play.setText(Text.get("motion.play"));
+    }
+
+    private void toggle() {
+        if (playing) { pause(); return; }
+        if (progress.getValue() == 1) progress.setValue(0);
+        playing = true;
+        play.setText(Text.get("motion.pause"));
+        timer.start();
+    }
+
+    private void render() {
+        sample = model.sample(progress.getValue());
+        BigDecimal delta = sample.position().subtract(model.start());
+        current.setText(Text.meters(sample.position()));
+        distance.setText(Text.meters(sample.distance()));
+        displacement.setText((delta.signum() > 0 ? "+" : "") + Text.meters(delta));
+        feedback.setText(Text.get(sample.finished() && model.challengeComplete() ? "walk.success" : "walk.pending"));
         court.redraw();
     }
 
     private final class WalkCourt extends CourtView {
-        private final ImageView student = new ImageView(Text.image("student.png"));
+        private final ImageView student = new ImageView(Text.image("walk-cycle.png"));
 
         private WalkCourt() {
             super(-10, 10);
             student.setFitHeight(108);
-            student.setFitWidth(80);
+            student.setFitWidth(108);
             student.setPreserveRatio(true);
             student.setMouseTransparent(true);
             addObject(student);
@@ -88,14 +135,19 @@ public final class WalkExperiment {
                 double lane = y - 15 - ((i - 1) % 3) * 10;
                 arrow(g, x(positions.get(i - 1)), x(positions.get(i)), lane, BLUE);
             }
-            arrow(g, x(model.start()), x(model.current()), y - 49, TERRACOTTA);
+            arrow(g, x(model.start()), x(sample.position()), y - 49, TERRACOTTA);
             g.setFill(BLUE);
             g.fillText(Text.get("walk.path"), 30, y + 36);
             g.setFill(TERRACOTTA);
             g.fillText(Text.get("walk.delta"), getWidth() - 120, y + 36);
             g.setFill(BLUE);
-            g.fillOval(x(model.current()) - 4, y - 4, 8, 8);
-            student.relocate(x(model.current()) - student.getBoundsInLocal().getWidth() / 2, y - 198);
+            double px = x(sample.position());
+            g.fillOval(px - 4, y - 4, 8, 8);
+            double pixelsTraveled = sample.distance().doubleValue() * (x(BigDecimal.ONE) - x(BigDecimal.ZERO));
+            int frame = sample.finished() || sample.distance().signum() == 0 ? 0 : 1 + (int)(pixelsTraveled / 12 % 6);
+            student.setViewport(new Rectangle2D(frame * 128, 0, 128, 128));
+            student.setScaleX(sample.direction());
+            student.relocate(px - 54, y - 194);
         }
     }
 }

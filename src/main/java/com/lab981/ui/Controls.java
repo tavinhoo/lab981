@@ -53,6 +53,7 @@ public final class Controls {
                 }
             };
             Button apply = button(action, "secondary", commit);
+            apply.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             input.setOnAction(event -> commit.run());
             HBox row = new HBox(7, input, apply);
             row.setAlignment(Pos.CENTER_LEFT);

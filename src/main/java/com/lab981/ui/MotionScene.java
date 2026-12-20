@@ -14,7 +14,7 @@ import javafx.scene.paint.Color;
 public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
     public record Body(String asset, String label, DoubleFunction<Position> at, Color color) {}
-    private record Track(Body body, List<Position> path, ImageView sprite) {}
+    private record Track(Body body, List<Position> path, List<Position> quarterSeconds, ImageView sprite) {}
     private final ImageView background = new ImageView(Text.image("court.png"));
     private final Canvas paths = new Canvas();
     private final Canvas annotations = new Canvas();
@@ -53,7 +53,11 @@ public final class MotionScene extends Pane {
             sprite.setPreserveRatio(true);
             sprite.setFitHeight(topDown ? 32 : plane ? 42 : 65);
             sprite.setFitWidth(topDown ? 32 : plane ? 42 : 65);
-            tracks.add(new Track(body, positions, sprite));
+            List<Position> markers = new ArrayList<>();
+            for (int tick = 0; tick < 240 && tick * 0.25 <= duration; tick++) {
+                markers.add(body.at().apply(tick * 0.25));
+            }
+            tracks.add(new Track(body, positions, markers, sprite));
             getChildren().add(sprite);
         }
         dataXMin = xMin; dataXMax = xMax;
@@ -146,6 +150,10 @@ public final class MotionScene extends Pane {
             }
             g.stroke();
         }
+        if (!topDown) {
+            g.setFill(Color.web("#334e60"));
+            g.fillText(Text.get("motion.timeDots"), 30, plane ? 45 : y(0) - 66);
+        }
     }
 
     private void drawMoving() {
@@ -158,6 +166,15 @@ public final class MotionScene extends Pane {
             double px = x(state.x());
             double py = y(state.y());
             double offset = plane ? 0 : lane++ * 48;
+            if (!topDown) {
+                g.setFill(track.body().color());
+                int visible = Math.min(track.quarterSeconds().size(), (int)(time / 0.25) + 1);
+                for (int i = 0; i < visible; i++) {
+                    Position dot = track.quarterSeconds().get(i);
+                    g.fillOval(x(dot.x()) - 2, y(dot.y()) - offset - 2, 4, 4);
+                }
+            }
+            if (!plane) vector(g, px, py - offset - 6, state.vx(), 0, track.body().color());
             ImageView sprite = track.sprite();
             sprite.setScaleX(state.vx() < 0 ? -1 : 1);
             sprite.relocate(px - sprite.getBoundsInLocal().getWidth() / 2,
