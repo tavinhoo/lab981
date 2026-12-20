@@ -8,6 +8,7 @@ import com.lab981.ui.Bench;
 import com.lab981.ui.Controls;
 import com.lab981.ui.CourtView;
 import com.lab981.ui.Text;
+import com.lab981.ui.RulerComparison;
 import javafx.scene.Node;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.ComboBox;
@@ -22,6 +23,7 @@ public final class MeasureExperiment {
     private final Label main = Controls.label("", "reading");
     private final Label conversions = Controls.label("", "muted");
     private final Label feedback = Controls.label("", "feedback");
+    private final RulerComparison rulers = new RulerComparison();
     private final Label precision = Controls.label("", "muted");
     private final Label timeReading = Controls.label("", "muted");
     private final Label magnitude = Controls.label("", "muted");
@@ -45,7 +47,7 @@ public final class MeasureExperiment {
                 first, second,
                 Controls.label(Text.get("measure.reading"), "field-label"),
                 main, Controls.label(Text.get("measure.unit"), "field-label"), unit, conversions, magnitude,
-                Controls.label(Text.get("measure.resolution"), "section-title"), precision,
+                Controls.label(Text.get("measure.resolution"), "section-title"), rulers, precision,
                 Controls.label(Text.get("measure.resolutionExplanation"), "muted"),
                 Controls.label(Text.get("measure.timeTopic"), "section-title"), duration, timeReading,
                 Controls.button("action.reset", "secondary", this::reset),
@@ -79,6 +81,7 @@ public final class MeasureExperiment {
     }
 
     private void refresh() {
+        feedback.setText("");
         first.setValue(model.first());
         second.setValue(model.second());
         readings();
@@ -92,9 +95,15 @@ public final class MeasureExperiment {
         conversions.setText(Text.number(distance) + " " + Unit.METERS + "\n"
                 + Text.number(Unit.CENTIMETERS.convert(distance)) + " " + Unit.CENTIMETERS + "\n"
                 + Text.number(Unit.MILLIMETERS.convert(distance)) + " " + Unit.MILLIMETERS);
-        magnitude.setText(distance.signum() == 0 ? Text.get("measure.zeroMagnitude")
-                : Text.get("measure.magnitude", distance.stripTrailingZeros().toEngineeringString(),
-                Integer.toString(Measurement.orderOfMagnitude(distance))));
+        if (distance.signum() == 0) {
+            magnitude.setText(Text.get("measure.zeroMagnitude"));
+        } else {
+            BigDecimal normalized = distance.stripTrailingZeros();
+            int exponent = normalized.precision() - normalized.scale() - 1;
+            magnitude.setText(Text.get("measure.magnitude", Text.number(normalized.scaleByPowerOfTen(-exponent)),
+                    Integer.toString(exponent), Integer.toString(Measurement.orderOfMagnitude(distance))));
+        }
+        rulers.setLength(distance);
         precision.setText(Text.get("measure.rulerReading",
                 Text.number(Measurement.reading(distance, new BigDecimal("0.1"))),
                 Text.number(Measurement.uncertainty(new BigDecimal("0.1"))),

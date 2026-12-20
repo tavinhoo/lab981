@@ -5,7 +5,11 @@ public record ProjectileMotion(double initialHeight, double speed, double angleD
     public ProjectileMotion {
         Motion1D.finite(initialHeight, speed, angleDegrees, gravity);
         if (speed < 0 || speed > 30 || Math.abs(angleDegrees) > 90) throw new IllegalArgumentException("range");
-        new VerticalMotion(initialHeight, verticalComponent(speed, angleDegrees), gravity);
+        double vertical = verticalComponent(speed, angleDegrees);
+        double horizontal = speed * Math.cos(Math.toRadians(angleDegrees));
+        if (speed != 0 && ((angleDegrees != 0 && vertical == 0)
+                || (Math.abs(angleDegrees) != 90 && horizontal == 0))) throw new IllegalArgumentException("number");
+        new VerticalMotion(initialHeight, vertical, gravity);
     }
 
     private static double verticalComponent(double speed, double angle) {
