@@ -1,0 +1,136 @@
+package com.lab981.ui;
+
+import com.lab981.LabApplication;
+import com.lab981.model.Unit;
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+
+import java.util.List;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@EnabledIfSystemProperty(named = "lab981.uiSmoke", matches = "true")
+class DesktopSmokeTest {
+    @Test void opensAndOperatesBothBenches() throws Exception {
+        Platform.startup(() -> Platform.setImplicitExit(false));
+        FutureTask<Void> check = new FutureTask<>(() -> {
+            Stage stage = new Stage();
+            try {
+                new LabApplication().start(stage);
+                Parent root = stage.getScene().getRoot();
+                layout(root);
+                assertLabel(root, Text.get("catalog.title"));
+                buttons(root, "catalog.open").getFirst().fire();
+                layout(root);
+                assertLabel(root, Text.get("measure.title"));
+                assertImages(root, 3);
+                List<TextField> fields = nodes(root, TextField.class);
+                enter(fields.get(0), "3.5");
+                assertLabel(root, "0 m");
+                enter(fields.get(0), "bad");
+                assertLabel(root, Text.get("error.number"));
+                assertLabel(root, "0 m");
+                enter(fields.get(0), "7");
+                assertLabel(root, "3.5 m");
+                buttons(root, "action.reset").getFirst().fire();
+                assertLabel(root, "2.5 m");
+                CourtView court = nodes(root, CourtView.class).getFirst();
+                ImageView marker = nodes(court, ImageView.class).get(1);
+                Point2D point = court.localToScene(court.getWidth() / 2, court.trackY());
+                marker.getOnMouseDragged().handle(new MouseEvent(MouseEvent.MOUSE_DRAGGED,
+                        point.getX(), point.getY(), point.getX(), point.getY(), MouseButton.PRIMARY, 1,
+                        false, false, false, false, true, false, false, false, false, false, null));
+                assertLabel(root, "1.5 m");
+                @SuppressWarnings("unchecked")
+                ComboBox<Unit> unit = nodes(root, ComboBox.class).getFirst();
+                unit.setValue(Unit.MILLIMETERS);
+                assertLabel(root, "1500 mm");
+                enter(fields.get(2), "250");
+                assertLabel(root, Text.get("measure.correct"));
+                assertLabel(root, "250 cm");
+                buttons(root, "nav.back").getFirst().fire();
+                assertLabel(root, Text.get("catalog.title"));
+                buttons(root, "catalog.open").getLast().fire();
+                layout(root);
+                assertLabel(root, Text.get("walk.title"));
+                assertImages(root, 2);
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "3");
+                assertLabel(root, "+3 m");
+                enter(fields.get(1), "-3");
+                assertLabel(root, "6 m");
+                assertLabel(root, Text.get("walk.success"));
+                enter(fields.get(1), "20");
+                assertLabel(root, Text.get("error.move"));
+                assertLabel(root, "6 m");
+                buttons(root, "action.reset").getFirst().fire();
+                assertLabel(root, "0 m");
+                assertLabel(root, Text.get("walk.pending"));
+                buttons(root, "nav.catalog").getFirst().fire();
+                assertLabel(root, Text.get("catalog.title"));
+            } finally {
+                stage.close();
+            }
+            return null;
+        });
+        Platform.runLater(check);
+        try {
+            check.get(30, TimeUnit.SECONDS);
+        } finally {
+            Platform.exit();
+        }
+    }
+
+    private static void layout(Parent root) {
+        root.applyCss();
+        root.layout();
+    }
+
+    private static void enter(TextField input, String value) {
+        input.setText(value);
+        input.fireEvent(new ActionEvent());
+    }
+
+    private static void assertLabel(Parent root, String expected) {
+        assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().equals(expected)),
+                () -> "Missing label: " + expected);
+    }
+
+    private static void assertImages(Parent root, int minimum) {
+        List<ImageView> images = nodes(root, ImageView.class);
+        assertTrue(images.size() >= minimum);
+        assertTrue(images.stream().allMatch(view -> view.getImage() != null && !view.getImage().isError()));
+        assertTrue(root.snapshot(null, null).getWidth() > 0);
+    }
+
+    private static List<Button> buttons(Parent root, String key) {
+        return nodes(root, Button.class).stream().filter(button -> button.getText().equals(Text.get(key))).toList();
+    }
+
+    private static <T extends Node> List<T> nodes(Parent root, Class<T> type) {
+        return descendants(root).filter(type::isInstance).map(type::cast).toList();
+    }
+
+    private static Stream<Node> descendants(Node node) {
+        if (node instanceof Parent parent) {
+            return Stream.concat(Stream.of(node), parent.getChildrenUnmodifiable().stream().flatMap(DesktopSmokeTest::descendants));
+        }
+        return Stream.of(node);
+    }
+}
