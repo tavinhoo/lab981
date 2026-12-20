@@ -22,6 +22,7 @@ public final class MotionScene extends Pane {
     private double xMin, xMax, yMin, yMax;
     private double time;
     private boolean plane;
+    private boolean verticalOnly;
 
     public MotionScene() {
         setMinSize(400, 210);
@@ -48,6 +49,7 @@ public final class MotionScene extends Pane {
             tracks.add(new Track(body, positions, sprite));
             getChildren().add(sprite);
         }
+        verticalOnly = plane && xMax == xMin;
         if (xMax == xMin) { xMin -= 1; xMax += 1; }
         if (yMax == yMin) { yMin -= 1; yMax += 1; }
         double xPad = (xMax - xMin) * 0.05;
@@ -75,8 +77,8 @@ public final class MotionScene extends Pane {
     }
 
     private double x(double value) {
-        double factor = plane ? scale() : (getWidth() - 100) / (xMax - xMin);
-        return getWidth() / 2 + (value - (xMin + xMax) / 2) * factor;
+        if (!plane) return 50 + (getWidth() - 100) * ((value - xMin) / (xMax - xMin));
+        return getWidth() / 2 + (value - (xMin + xMax) / 2) * scale();
     }
 
     private double y(double value) {
@@ -93,16 +95,31 @@ public final class MotionScene extends Pane {
         g.setStroke(Color.web("#8299a5"));
         g.setFill(Color.web("#334e60"));
         g.setLineWidth(1);
-        g.strokeLine(x(xMin), y(0), x(xMax), y(0));
-        g.fillText(Text.get("motion.xAxis"), x(xMax) - 32, y(0) - 12);
-        for (int i = 0; i <= 4; i++) {
-            double value = xMin + (xMax - xMin) * i / 4;
-            g.strokeLine(x(value), y(0) - 4, x(value), y(0) + 4);
-            g.fillText(Text.number(value), x(value) - 12, y(0) + 18);
+        if (verticalOnly) {
+            g.strokeLine(28, y(0), getWidth() - 28, y(0));
+            g.fillText(Text.get("vertical.ground"), 35, y(0) + 18);
+        } else {
+            g.strokeLine(x(xMin), y(0), x(xMax), y(0));
+            g.fillText(Text.get("motion.xAxis"), x(xMax) - 32, y(0) - 12);
+            for (int i = 0; i <= 4; i++) {
+                double value = xMin + (xMax - xMin) * i / 4;
+                g.strokeLine(x(value), y(0) - 4, x(value), y(0) + 4);
+                g.fillText(Text.axis(value), x(value) - 12, y(0) + 18);
+            }
         }
         if (plane) {
             g.strokeLine(x(0), y(yMin), x(0), y(yMax));
-            g.fillText(Text.get("motion.yAxis"), x(0) + 6, y(yMax));
+            g.fillText(Text.get("motion.yAxis"), x(0) + 6, y(yMax) - 5);
+            for (int i = 0; i <= 4; i++) {
+                double tickMin = verticalOnly ? 0 : yMin;
+                double value = tickMin + (yMax - tickMin) * i / 4;
+                g.strokeLine(x(0) - 5, y(value), x(0) + 5, y(value));
+                g.fillText(Text.axis(value), x(0) - 45, y(value) + 4);
+            }
+            g.setFill(Color.web("#246b99"));
+            g.fillText(Text.get("motion.velocityVector"), 28, 25);
+            g.setFill(Color.web("#b65a3d"));
+            g.fillText(Text.get("motion.accelerationVector"), 160, 25);
         }
         for (Track track : tracks) {
             g.setStroke(track.body().color());

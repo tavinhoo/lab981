@@ -71,9 +71,9 @@ public final class MotionGraph extends Pane {
         for (int i = 0; i <= 4; i++) {
             double value = min + (max - min) * i / 4;
             g.strokeLine(x(0), y(value), x(duration), y(value));
-            g.fillText(Text.number(value), 6, y(value) + 4);
+            g.fillText(Text.axis(value), 6, y(value) + 4);
             double t = duration * i / 4;
-            g.fillText(Text.number(t), x(t) - 7, getHeight() - 12);
+            g.fillText(Text.axis(t), x(t) - (i == 4 ? 23 : 7), getHeight() - 12);
         }
         g.fillText(Text.get("motion.timeAxis"), getWidth() - 90, getHeight() - 2);
         g.setStroke(Color.web("#8299a5"));

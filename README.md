@@ -49,6 +49,8 @@ Numeric fields accept English decimal notation (for example, 2.5), signed values
 
 - **Turn Around on the Court** — Set initial velocity, signed acceleration and duration. The defaults (6 m/s, −2 m/s², 6 s) stop at 3 s and travel 18 m with zero net displacement. Switch graphs to compare slopes and signed areas.
 
+- **Toss a Ball Upward** — Choose Earth, Moon or Mars, height (0–100 m), and vertical velocity (−30 to +30 m/s). Zero launch velocity models a drop. Use Initial, Apex and Impact controls; the run terminates at ground level. Positive height is upward and acceleration is constant and downward. Air resistance is ignored.
+
 ## Structure
 
 - model — Pure Java measurement and motion rules, validation, and SI unit conversion. Decimal arithmetic preserves small accepted changes. Values outside finite nonzero double representability are rejected at input.

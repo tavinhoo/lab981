@@ -126,6 +126,30 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
+                buttons(root, "catalog.open").get(4).fire();
+                layout(root);
+                assertLabel(root, Text.get("vertical.title"));
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, "Vertical velocity  0 m/s");
+                assertLabelContains(root, "Acceleration  -9.81 m/s²");
+                capture(root, "vertical");
+                @SuppressWarnings("unchecked")
+                ComboBox<MotionWorkbench.Choice> planet = nodes(root, ComboBox.class).stream()
+                        .filter(box -> box.getValue() instanceof MotionWorkbench.Choice).map(box -> (ComboBox<MotionWorkbench.Choice>) box)
+                        .findFirst().orElseThrow();
+                planet.getSelectionModel().select(1);
+                buttons(root, "vertical.apexButton").getFirst().fire();
+                assertLabelContains(root, "Acceleration  -1.62 m/s²");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, "Height  0 m");
+                assertLabelContains(root, Text.get("vertical.impact"));
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertLabelContains(root, "Height  0 m");
+                buttons(root, "action.reset").getFirst().fire();
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
             } finally {
                 stage.close();
             }
