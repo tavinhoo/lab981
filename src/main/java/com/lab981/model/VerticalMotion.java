@@ -8,7 +8,7 @@ public record VerticalMotion(double initialHeight, double initialVelocity, doubl
                 || gravity < 1 || gravity > 10) throw new IllegalArgumentException("range");
         double impact = impactTime(initialHeight, initialVelocity, gravity);
         Motion1D.finite(impact);
-        if (initialHeight > 0 && impact == 0) throw new IllegalArgumentException("number");
+        if ((initialHeight > 0 || initialVelocity > 0) && impact == 0) throw new IllegalArgumentException("number");
     }
 
     private static double impactTime(double height, double velocity, double gravity) {

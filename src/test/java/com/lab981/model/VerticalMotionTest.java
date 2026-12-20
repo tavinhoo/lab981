@@ -36,5 +36,6 @@ class VerticalMotionTest {
         assertEquals(-3, atGround.velocity(0));
         assertThrows(IllegalArgumentException.class, () -> new VerticalMotion(-1, 0, 9.81));
         assertThrows(IllegalArgumentException.class, () -> new VerticalMotion(1, Double.MAX_VALUE, 9.81));
+        assertThrows(IllegalArgumentException.class, () -> new VerticalMotion(0, Double.MIN_VALUE, 9.81));
     }
 }

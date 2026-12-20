@@ -26,6 +26,7 @@ class PlanarMotionTest {
         assertEquals(0, instant.duration());
         assertEquals(0, instant.range());
         assertThrows(IllegalArgumentException.class, () -> new ProjectileMotion(2, 1e308, 0, 9.81));
+        assertThrows(IllegalArgumentException.class, () -> new ProjectileMotion(2, 10, Double.MIN_VALUE, 9.81));
     }
 
     @Test void circularPeriodAndVectorDirections() {
