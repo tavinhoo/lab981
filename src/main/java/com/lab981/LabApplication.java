@@ -128,6 +128,7 @@ public final class LabApplication extends Application {
         thermal.getChildren().add(card("wave", "science-room.png", () -> open(new WaveExperiment().view())));
         thermal.getChildren().add(card("light", "science-room.png", () -> open(new LightExperiment().view())));
         thermal.getChildren().add(card("imaging", "science-room.png", () -> open(new ImageExperiment().view())));
+        thermal.getChildren().add(card("thermalReview", "science-room.png", () -> open(ReviewExperiment.thermal().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module3"), "section-title"), thermal);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);

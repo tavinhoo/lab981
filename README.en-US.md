@@ -18,8 +18,9 @@ Lab 981 is an open-source project that helps high-school physics students test c
 | --- | --- |
 | **1. Foundations and Kinematics** | Measurements, units, distance and displacement, uniform and accelerated motion, free fall, projectile motion, and circular motion. |
 | **2. Dynamics and Mechanical Interactions** | Newton's laws, friction, equilibrium, work and energy, impulse and collisions, gravitation, pressure, and buoyancy. |
+| **3. Thermal Physics, Waves, and Optics** | Temperature, calorimetry, phase changes, heat transfer, thermal expansion, gases, thermodynamics, oscillations, waves, sound, reflection, refraction, mirrors, and lenses. |
 
-Both modules end with an interactive review. The [experiment guide](docs/experiment-guide.md) provides the suggested study order, examples to try, and the physics conventions used in the app.
+All three modules end with an interactive review. The [experiment guide](docs/experiment-guide.md) provides the suggested study order, examples to try, and the physics conventions used in the app.
 
 ## Inside the lab
 

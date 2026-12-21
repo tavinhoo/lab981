@@ -42,7 +42,7 @@ public final class ImageExperiment {
         double direction=model.mirror()?-1:1;
         g.setStroke(Color.web("#8299a5"));g.setLineWidth(1);g.strokeLine(.09*w,axis,.91*w,axis);
         g.setStroke(Color.web("#607d8b"));g.setLineWidth(5);
-        if(model.mirror())g.strokeArc(center-.04*w,.23*h,.08*w,.54*h,model.focalLength()>0?-90:90,180,javafx.scene.shape.ArcType.OPEN);
+        if(model.mirror())g.strokeArc(model.focalLength()>0?center-.08*w:center,.23*h,.08*w,.54*h,model.focalLength()>0?-90:90,180,javafx.scene.shape.ArcType.OPEN);
         else g.strokeLine(center,.22*h,center,.78*h);
         g.setFill(Color.web("#243b4b"));double focus=center+direction*model.focalLength()*xScale;
         g.fillOval(focus-3,axis-3,6,6);g.fillText("F",focus-4,axis+18);
