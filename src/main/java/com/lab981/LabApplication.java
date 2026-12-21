@@ -21,6 +21,7 @@ import com.lab981.experiments.HeatingExperiment;
 import com.lab981.experiments.GasExperiment;
 import com.lab981.experiments.OscillationExperiment;
 import com.lab981.experiments.WaveExperiment;
+import com.lab981.experiments.LightExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -124,6 +125,7 @@ public final class LabApplication extends Application {
         thermal.getChildren().add(card("gas", "science-room.png", () -> open(new GasExperiment().view())));
         thermal.getChildren().add(card("oscillation", "basketball.png", () -> open(new OscillationExperiment().view())));
         thermal.getChildren().add(card("wave", "science-room.png", () -> open(new WaveExperiment().view())));
+        thermal.getChildren().add(card("light", "science-room.png", () -> open(new LightExperiment().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module3"), "section-title"), thermal);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);

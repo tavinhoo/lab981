@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(22, buttons(root, "catalog.open").size());
+                assertEquals(23, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -471,6 +471,17 @@ class DesktopSmokeTest {
                 assertFocus(root,"wave.speed","6 m/s");
                 nodes(root,Slider.class).getFirst().setValue(.25);
                 capture(root,"module3-wave");
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(22).fire();
+                layout(root);
+                assertFocus(root,"light.refracted",Text.decimalInput("19.47 °"));
+                capture(root,"module3-light");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(1),"2");
+                enter(fields.get(2),"1");
+                enter(fields.get(0),"50");
+                assertLabel(root,Text.get("light.tir"));
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
