@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(15, buttons(root, "catalog.open").size());
+                assertEquals(16, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -388,6 +388,21 @@ class DesktopSmokeTest {
                 slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(slider.getMax() * .35);
                 capture(root, "module2-gravity");
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(15).fire();
+                layout(root);
+                assertLabel(root, Text.get("fluid.title"));
+                assertFocus(root, "fluid.submerged", "50 %");
+                assertFocus(root, "fluid.pressure", "9810 Pa");
+                assertReading(root, "fluid.pressureA", "9810 Pa");
+                assertReading(root, "fluid.pressureB", "9810 Pa");
+                readingDetails(root).setExpanded(false);
+                capture(root, "module2-fluid");
+                fields = nodes(root, TextField.class);
+                enter(fields.getFirst(), "1500");
+                assertFocus(root, "fluid.submerged", "100 %");
+                assertLabel(root, Text.get("fluid.sinks"));
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
