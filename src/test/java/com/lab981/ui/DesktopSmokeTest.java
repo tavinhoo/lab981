@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(21, buttons(root, "catalog.open").size());
+                assertEquals(22, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -464,6 +464,13 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("oscillation.title"));
                 nodes(root,Slider.class).getFirst().setValue(1);
                 capture(root,"module3-oscillation");
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(21).fire();
+                layout(root);
+                assertFocus(root,"wave.speed","6 m/s");
+                nodes(root,Slider.class).getFirst().setValue(.25);
+                capture(root,"module3-wave");
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {

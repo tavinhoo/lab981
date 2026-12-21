@@ -15,6 +15,9 @@ public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
     public record Force(String label, double x, double y) {}
     public record Connection(double x, double y, boolean spring) {}
+    @FunctionalInterface public interface FrameDrawing {
+        void draw(GraphicsContext graphics, double width, double height, double time);
+    }
     public record Body(String asset, String label, DoubleFunction<Position> at, Color color,
                        DoubleFunction<List<Force>> forces, Double incline, Connection connection) {
         public Body(String asset, String label, DoubleFunction<Position> at, Color color,
@@ -43,6 +46,7 @@ public final class MotionScene extends Pane {
     private boolean topDown;
     private boolean showProjections = true;
     private boolean sharedTrack;
+    private FrameDrawing frameDrawing;
 
     public MotionScene() {
         setMinSize(400, 210);
@@ -62,6 +66,7 @@ public final class MotionScene extends Pane {
     }
 
     public void useSharedTrack() { sharedTrack = true; }
+    public void setFrameDrawing(FrameDrawing drawing) { frameDrawing = drawing; }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
         this.duration = duration;
@@ -192,6 +197,12 @@ public final class MotionScene extends Pane {
     }
 
     private void drawMoving() {
+        if (frameDrawing != null) {
+            GraphicsContext g = annotations.getGraphicsContext2D();
+            g.clearRect(0,0,getWidth(),getHeight());
+            frameDrawing.draw(g,getWidth(),getHeight(),time);
+            return;
+        }
         if (tracks.isEmpty() || getWidth() < 100 || getHeight() < 100) return;
         GraphicsContext g = annotations.getGraphicsContext2D();
         g.clearRect(0, 0, getWidth(), getHeight());
