@@ -36,6 +36,7 @@ public final class MotionScene extends Pane {
     private boolean plane;
     private boolean verticalOnly;
     private boolean topDown;
+    private boolean showProjections = true;
     private boolean sharedTrack;
 
     public MotionScene() {
@@ -45,8 +46,14 @@ public final class MotionScene extends Pane {
     }
 
     public void useTopDownCourt() {
-        background.setImage(Text.image("court-top.png"));
+        useTopDownBackdrop("court-top.png");
+        showProjections = true;
+    }
+
+    public void useTopDownBackdrop(String asset) {
+        background.setImage(Text.image(asset));
         topDown = true;
+        showProjections = false;
     }
 
     public void useSharedTrack() { sharedTrack = true; }
@@ -215,7 +222,7 @@ public final class MotionScene extends Pane {
                 g.strokeLine(px, py, px, py - offset);
             }
             if (plane) {
-                if (!verticalOnly) {
+                if (!verticalOnly && showProjections) {
                     g.setStroke(Color.web("#7896a7"));
                     g.setLineWidth(1);
                     g.setLineDashes(4, 4);
@@ -271,6 +278,7 @@ public final class MotionScene extends Pane {
         double magnitude = Math.hypot(dx, dy);
         if (magnitude == 0) return;
         double length = 18 + 34 * magnitude / (1 + magnitude);
+        if (topDown && !showProjections) length = Math.min(length, Math.max(12, Math.hypot(px - x(0), py - y(0)) * .6));
         double ux = dx / magnitude, uy = -dy / magnitude;
         double tx = px + ux * length, ty = py + uy * length;
         g.setStroke(color);
