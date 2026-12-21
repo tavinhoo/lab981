@@ -9,6 +9,13 @@ import com.lab981.experiments.ProjectileExperiment;
 import com.lab981.experiments.CircularExperiment;
 import com.lab981.experiments.ReviewExperiment;
 import com.lab981.experiments.ForceExperiment;
+import com.lab981.experiments.RampExperiment;
+import com.lab981.experiments.LeverExperiment;
+import com.lab981.experiments.EnergyExperiment;
+import com.lab981.experiments.ImpulseExperiment;
+import com.lab981.experiments.CollisionExperiment;
+import com.lab981.experiments.GravitationExperiment;
+import com.lab981.experiments.FloatExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -97,6 +104,14 @@ public final class LabApplication extends Application {
         content.getChildren().add(cards);
         FlowPane mechanics = new FlowPane(18, 16,
                 card("force", "cart-blue.png", () -> open(new ForceExperiment().view())));
+        mechanics.getChildren().addAll(card("ramp", "wood-block.png", () -> open(new RampExperiment().view())),
+                card("lever", "wood-block.png", () -> open(new LeverExperiment().view())));
+        mechanics.getChildren().add(card("energy", "wood-block.png", () -> open(new EnergyExperiment().view())));
+        mechanics.getChildren().addAll(card("impulse", "cart-blue.png", () -> open(new ImpulseExperiment().view())),
+                card("collision", "cart-orange.png", () -> open(new CollisionExperiment().view())));
+        mechanics.getChildren().add(card("gravity", "earth.png", () -> open(new GravitationExperiment().view())));
+        mechanics.getChildren().add(card("fluid", "wood-block.png", () -> open(new FloatExperiment().view())));
+        mechanics.getChildren().add(card("mechanicsReview", "cart-blue.png", () -> open(ReviewExperiment.mechanics().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module2"), "section-title"), mechanics);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);

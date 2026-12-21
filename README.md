@@ -1,6 +1,6 @@
 # Lab 981
 
-Lab 981 is an offline desktop physics laboratory for Brazilian high-school students. Module 1, Foundations and Kinematics, uses illustrated school-court experiments to teach prediction, measurement, observation, and explanation.
+Lab 981 is an offline desktop physics laboratory for Brazilian high-school students. Modules 1 and 2 use illustrated school-court and classroom experiments to teach prediction, measurement, observation, and explanation.
 
 ## Requirements
 
@@ -49,6 +49,20 @@ The first command runs the model tests and skips the optional desktop smoke test
 
 Open activities directly from Explore. The catalog follows prerequisite order.
 
+## Module 2 study order — Dynamics and Mechanical Interactions
+
+| Slice | Activities | Try it |
+| --- | --- | --- |
+| 01 — Forces | Push a Cart | With 10 N net force and 2 kg, acceleration is 5 m/s². Zero resultant preserves initial velocity. Purple arrows show forces on their separate bodies. |
+| 02 — Friction and equilibrium | Ramp Test; Balance the Seesaw | A 5 N horizontal push on 2 kg with static coefficient 0.5 cannot start motion. Increase the push above 9.81 N. Balance loads of 2 kg at 2 m and 4 kg at 1 m. |
+| 03 — Work and energy | Energy on the Ramp | With defaults, 10 N over 3 m does 30 J of work; kinetic energy equals net work plus initial kinetic energy. Compare power using another hypothetical duration. |
+| 04 — Momentum | Impulse on a Cart; Collide Two Carts | 10 N for 2 s changes momentum by 20 kg·m/s. Equal carts at 2 and 0 m/s exchange velocities elastically or stick at 1 m/s. |
+| 05 — Gravitation | Orbit the Earth | Compare 7000 and 14000 km from Earth's center. Gravity is quartered; the period ratio is about 2.828. Playback represents 2000 simulated seconds per real second. |
+| 06 — Hydrostatics | Float or Sink | With densities 500 and 1000 kg/m³, half the object volume is submerged. Probes at 1 m depth each read 9810 Pa gauge. |
+| 07 — Review | Mechanics Challenge | Answer nine questions with model-based explanations and first-attempt scoring. Reset to repeat. |
+
+The dynamic benches retain the existing trajectory preference and analytic time sampling. The ramp uses an infinite straight incline and Coulomb friction (kinetic coefficient cannot exceed static). The collision model uses one instantaneous contact with a one-meter center separation; graph samples approximate the velocity jump between exact model states. The orbital model uses a fixed spherical Earth and circular coplanar paths; the illustrations are schematic. The lever and hydrostatic benches show immediate reference configurations rather than simulate a time history.
+
 ## Controls and conventions
 
 - Measurement markers can be dragged or entered precisely. Each static bench has reset and challenge feedback.
@@ -68,16 +82,16 @@ Open activities directly from Explore. The catalog follows prerequisite order.
 - LabApplication — Ordered catalog and navigation.
 - src/main/resources/com/lab981 — English and Brazilian Portuguese resource bundles, shared JavaFX CSS, and local illustrated assets.
 
-The local artwork was generated for this project: school court, overhead court, marker cones, two students, basketball and soccer ball. No network service is needed during a lesson.
+The local artwork was generated for this project: school court, overhead court, science classroom, marker cones, students, balls, carts, wooden block, Earth and satellite. No network service is needed during a lesson.
 
 ## Curriculum references
 
-The module uses the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the motion content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
+Both modules use the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the mechanics content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
 
 - [BNCC — Ensino Médio](https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf#page=121)
 - [Paraná state high-school curriculum](https://professor.escoladigital.pr.gov.br/sites/professores/arquivos_restritos/files/documento/2022-11/ensino_medio_curriculo_formacao_geral_basica.pdf#page=175)
 
-Later modules will address dynamics, energy and other physics areas.
+Later modules will address thermal physics, waves, optics and electricity.
 
 ## Language
 

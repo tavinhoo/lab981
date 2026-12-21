@@ -15,9 +15,13 @@ public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
     public record Force(String label, double x, double y) {}
     public record Body(String asset, String label, DoubleFunction<Position> at, Color color,
-                       DoubleFunction<List<Force>> forces) {
+                       DoubleFunction<List<Force>> forces, Double incline) {
         public Body(String asset, String label, DoubleFunction<Position> at, Color color) {
-            this(asset, label, at, color, t -> List.of());
+            this(asset, label, at, color, t -> List.of(), null);
+        }
+        public Body(String asset, String label, DoubleFunction<Position> at, Color color,
+                    DoubleFunction<List<Force>> forces) {
+            this(asset, label, at, color, forces, null);
         }
     }
     private record Track(Body body, List<Position> path, List<Position> quarterSeconds, ImageView sprite) {}
@@ -32,6 +36,8 @@ public final class MotionScene extends Pane {
     private boolean plane;
     private boolean verticalOnly;
     private boolean topDown;
+    private boolean showProjections = true;
+    private boolean sharedTrack;
 
     public MotionScene() {
         setMinSize(400, 210);
@@ -40,9 +46,17 @@ public final class MotionScene extends Pane {
     }
 
     public void useTopDownCourt() {
-        background.setImage(Text.image("court-top.png"));
-        topDown = true;
+        useTopDownBackdrop("court-top.png");
+        showProjections = true;
     }
+
+    public void useTopDownBackdrop(String asset) {
+        background.setImage(Text.image(asset));
+        topDown = true;
+        showProjections = false;
+    }
+
+    public void useSharedTrack() { sharedTrack = true; }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
         this.duration = duration;
@@ -69,13 +83,13 @@ public final class MotionScene extends Pane {
             tracks.add(new Track(body, positions, markers, sprite));
             getChildren().add(sprite);
         }
-        verticalOnly = plane && xMax == xMin;
+        verticalOnly = plane && xMax == xMin && bodies.stream().noneMatch(body -> body.incline() != null);
         if (xMax == xMin) { xMin -= 1; xMax += 1; }
         if (yMax == yMin) { yMin -= 1; yMax += 1; }
         double xPad = (xMax - xMin) * 0.05;
         double yPad = (yMax - yMin) * 0.05;
         xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
-        if (topDown || bodies.stream().anyMatch(body -> !body.forces().apply(0).isEmpty())) annotations.toFront();
+        if (topDown || sharedTrack || bodies.stream().anyMatch(body -> !body.forces().apply(0).isEmpty())) annotations.toFront();
         drawPaths();
         drawMoving();
     }
@@ -148,10 +162,18 @@ public final class MotionScene extends Pane {
             g.setFill(Color.web("#b65a3d"));
             g.fillText(Text.get("motion.accelerationVector"), 160, 25);
         }
+        for (Track track : tracks) {
+            if (track.body().incline() == null) continue;
+            double slope = Math.tan(track.body().incline());
+            g.setStroke(Color.web("#aa8c70"));
+            g.setLineWidth(5);
+            g.strokeLine(x(xMin), y(xMin * slope), x(xMax), y(xMax * slope));
+            break;
+        }
         if (display == TrajectoryDisplay.STATIC) {
             int lane = 0;
             for (Track track : tracks) {
-                drawTrace(g, track, track.path(), plane ? 0 : lane++ * 48);
+                drawTrace(g, track, track.path(), plane || sharedTrack ? 0 : lane++ * 48);
             }
         }
         if (!topDown) {
@@ -169,7 +191,7 @@ public final class MotionScene extends Pane {
             Position state = track.body().at().apply(time);
             double px = x(state.x());
             double py = y(state.y());
-            double offset = plane ? 0 : lane++ * 48;
+            double offset = plane || sharedTrack ? 0 : lane++ * 48;
             if (display == TrajectoryDisplay.ANIMATED) {
                 drawTrace(g, track, Samples.prefix(track.path(), duration, time, t -> state), offset);
             }
@@ -183,19 +205,24 @@ public final class MotionScene extends Pane {
             }
             if (!plane) vector(g, px, py - offset - 6, state.vx(), 0, track.body().color());
             ImageView sprite = track.sprite();
+            if (sharedTrack) {
+                sprite.setFitWidth(Math.min(100, Math.abs(x(1) - x(0))));
+                sprite.setFitHeight(80);
+            }
             sprite.setScaleX(state.vx() < 0 ? -1 : 1);
             sprite.relocate(px - sprite.getBoundsInLocal().getWidth() / 2,
                     py - sprite.getBoundsInLocal().getHeight() * (topDown ? 0.5 : 1) - offset);
             g.setFill(track.body().color());
             g.fillOval(px - 4, py - 4, 8, 8);
-            g.fillText(track.body().label(), px + 24, py - 10 - offset);
+            if (sharedTrack) g.fillText(track.body().label(), px - 4, py - sprite.getBoundsInLocal().getHeight() - 7);
+            else g.fillText(track.body().label(), px + 24, py - 10 - offset);
             if (offset > 0) {
                 g.setStroke(track.body().color());
                 g.setLineWidth(1);
                 g.strokeLine(px, py, px, py - offset);
             }
             if (plane) {
-                if (!verticalOnly) {
+                if (!verticalOnly && showProjections) {
                     g.setStroke(Color.web("#7896a7"));
                     g.setLineWidth(1);
                     g.setLineDashes(4, 4);
@@ -251,6 +278,7 @@ public final class MotionScene extends Pane {
         double magnitude = Math.hypot(dx, dy);
         if (magnitude == 0) return;
         double length = 18 + 34 * magnitude / (1 + magnitude);
+        if (topDown && !showProjections) length = Math.min(length, Math.max(12, Math.hypot(px - x(0), py - y(0)) * .6));
         double ux = dx / magnitude, uy = -dy / magnitude;
         double tx = px + ux * length, ty = py + uy * length;
         g.setStroke(color);
