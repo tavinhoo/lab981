@@ -18,6 +18,7 @@ import com.lab981.experiments.GravitationExperiment;
 import com.lab981.experiments.FloatExperiment;
 import com.lab981.experiments.CalorimetryExperiment;
 import com.lab981.experiments.HeatingExperiment;
+import com.lab981.experiments.GasExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -118,6 +119,7 @@ public final class LabApplication extends Application {
         FlowPane thermal = new FlowPane(18, 16,
                 card("calorimetry", "science-room.png", () -> open(new CalorimetryExperiment().view())));
         thermal.getChildren().add(card("heating", "science-room.png", () -> open(new HeatingExperiment().view())));
+        thermal.getChildren().add(card("gas", "science-room.png", () -> open(new GasExperiment().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module3"), "section-title"), thermal);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
