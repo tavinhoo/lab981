@@ -8,6 +8,7 @@ class CartDynamicsTest {
         var cart = new CartDynamics(2, 10, 0, 0, 3);
         assertEquals(5, cart.acceleration());
         assertEquals(22.5, cart.motion().position(3));
+        assertEquals(cart.netForce() * 3, cart.mass() * (cart.motion().velocity(3) - cart.initialVelocity()), 1e-12);
         assertEquals(-10, cart.reaction());
         assertEquals(cart.weight(), cart.normal());
         var balanced = new CartDynamics(2, 10, -10, -3, 3);
