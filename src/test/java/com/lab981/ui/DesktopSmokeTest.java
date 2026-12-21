@@ -39,6 +39,7 @@ class DesktopSmokeTest {
 
     @Test void opensAndOperatesBothBenches() throws Exception {
         System.setProperty("lab981.languageFile", temporary.resolve("language").toString());
+        System.setProperty("lab981.trajectoryFile", temporary.resolve("trajectory").toString());
         Platform.startup(() -> Platform.setImplicitExit(false));
         FutureTask<Void> check = new FutureTask<>(() -> {
             Stage stage = new Stage();
@@ -94,11 +95,11 @@ class DesktopSmokeTest {
                 assertImages(root, 2);
                 fields = nodes(root, TextField.class);
                 enter(fields.get(1), "3");
-                assertLabel(root, "+3 m");
+                assertLabel(root, "0 m");
                 enter(fields.get(1), "-3");
-                assertLabel(root, "6 m");
-                assertLabel(root, Text.get("walk.success"));
+                assertLabel(root, Text.get("walk.pending"));
                 Slider route = nodes(root, Slider.class).getFirst();
+                assertEquals(0, route.getValue());
                 route.setValue(0.25);
                 assertLabel(root, Text.meters(new java.math.BigDecimal("1.5")));
                 capture(root, "walk-outbound");
@@ -134,6 +135,7 @@ class DesktopSmokeTest {
                 ImageView runner = nodes(motionScene, ImageView.class).get(1);
                 double expectedX = 50 + (motionScene.getWidth() - 100) * (18.9 / 19.8);
                 assertEquals(expectedX, runner.getBoundsInParent().getCenterX(), 1e-3);
+                assertReading(root, "uniform.positionB", "12 m");
                 fields = nodes(root, TextField.class);
                 enter(fields.get(5), "3");
                 slider.setValue(6);
@@ -142,6 +144,10 @@ class DesktopSmokeTest {
                 slider.setValue(6);
                 assertReading(root, "uniform.positionA", "18 m");
                 capture(root, "uniform");
+                enter(fields.get(6), "0");
+                assertEquals(0, slider.getMax());
+                assertTrue(buttons(root, "motion.play").getFirst().isDisabled());
+                assertReading(root, "uniform.positionA", "0 m");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
                 buttons(root, "catalog.open").get(3).fire();
@@ -191,6 +197,12 @@ class DesktopSmokeTest {
                 enter(fields.get(1), "0");
                 buttons(root, "vertical.impactButton").getFirst().fire();
                 assertReading(root, "vertical.heightNow", "0 m");
+                enter(fields.get(1), "-4");
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(slider.getMax() / 2);
+                assertTrue(slider.getValue() > 0);
+                buttons(root, "vertical.impactButton").getFirst().fire();
+                assertReading(root, "vertical.heightNow", "0 m");
                 buttons(root, "action.reset").getFirst().fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -198,6 +210,42 @@ class DesktopSmokeTest {
                 layout(root);
                 assertLabel(root, Text.get("projectile.title"));
                 assertFalse(readingDetails(root).isExpanded());
+                fields = nodes(root, TextField.class);
+                enter(fields.getFirst(), "0");
+                slider = nodes(root, Slider.class).getFirst();
+                assertEquals(0, slider.getValue());
+                assertFocus(root, "readings.x", "0 m");
+                MotionGraph projectileGraph = nodes(root, MotionGraph.class).getFirst();
+                MotionScene projectileScene = nodes(root, MotionScene.class).getFirst();
+                MenuButton trajectory = nodes(root, MenuButton.class).stream()
+                        .filter(menu -> "trajectory-display".equals(menu.getId())).findFirst().orElseThrow();
+                layout(root);
+                long initialGraph = imageHash(projectileGraph);
+                long initialScene = imageHash(projectileScene);
+                capture(root, "trajectory-initial");
+                trajectory.getItems().get(1).fire();
+                assertEquals(TrajectoryDisplay.STATIC, TrajectoryDisplay.load());
+                assertNotEquals(initialGraph, imageHash(projectileGraph));
+                assertNotEquals(initialScene, imageHash(projectileScene));
+                trajectory.getItems().get(0).fire();
+                assertEquals(TrajectoryDisplay.ANIMATED, TrajectoryDisplay.load());
+                assertEquals(initialGraph, imageHash(projectileGraph));
+                assertEquals(initialScene, imageHash(projectileScene));
+                slider.setValue(slider.getMax() * 0.413);
+                double selected = slider.getValue();
+                capture(root, "trajectory-mid");
+                long midGraph = imageHash(projectileGraph);
+                trajectory.getItems().get(1).fire();
+                assertEquals(selected, slider.getValue());
+                trajectory.getItems().get(0).fire();
+                assertEquals(selected, slider.getValue());
+                assertEquals(midGraph, imageHash(projectileGraph));
+                slider.setValue(0);
+                assertEquals(initialGraph, imageHash(projectileGraph));
+                slider.setValue(slider.getMax());
+                assertFocus(root, "projectile.range", "8.83 m");
+                double range = new com.lab981.model.ProjectileMotion(0, 10, 30, 9.81).range();
+                assertReading(root, "projectile.range", Text.number(range) + " m");
                 buttons(root, "vertical.apexButton").getFirst().fire();
                 assertReading(root, "readings.vy", "0 m/s");
                 readingDetails(root).setExpanded(false);
@@ -208,12 +256,17 @@ class DesktopSmokeTest {
                 enter(fields.get(2), "0");
                 assertReading(root, "readings.vy", "0 m/s");
                 buttons(root, "action.reset").getFirst().fire();
+                trajectory.getItems().get(1).fire();
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
                 buttons(root, "catalog.open").get(6).fire();
                 layout(root);
                 assertLabel(root, Text.get("circular.title"));
                 assertFalse(readingDetails(root).isExpanded());
+                MenuButton circleMode = nodes(root, MenuButton.class).stream()
+                        .filter(menu -> "trajectory-display".equals(menu.getId())).findFirst().orElseThrow();
+                assertEquals(Text.get("trajectory.label", Text.get("trajectory.static")), circleMode.getText());
+                circleMode.getItems().get(0).fire();
                 slider = nodes(root, Slider.class).getFirst();
                 slider.setValue(1);
                 assertReading(root, "circular.period", "4 s");
@@ -281,6 +334,12 @@ class DesktopSmokeTest {
                 enter(fields.get(6), "0.05");
                 Slider slider = nodes(root, Slider.class).getFirst();
                 buttons(root, "motion.play").getFirst().fire();
+                MenuButton mode = nodes(root, MenuButton.class).stream()
+                        .filter(menu -> "trajectory-display".equals(menu.getId())).findFirst().orElseThrow();
+                mode.getItems().get(1).fire();
+                assertFalse(buttons(root, "motion.pause").isEmpty());
+                mode.getItems().get(0).fire();
+                assertFalse(buttons(root, "motion.pause").isEmpty());
                 var wait = new javafx.animation.PauseTransition(javafx.util.Duration.millis(400));
                 wait.setOnFinished(event -> {
                     try {
@@ -359,6 +418,16 @@ class DesktopSmokeTest {
         assertTrue(match, () -> "Missing reading: " + name + " = " + valueText);
     }
 
+    private static void assertFocus(Parent root, String key, String expected) {
+        assertTrue(nodes(root, javafx.scene.layout.VBox.class).stream()
+                .filter(tile -> tile.getStyleClass().contains("reading-tile"))
+                .anyMatch(tile -> {
+                    var labels = nodes(tile, Label.class);
+                    return labels.size() == 2 && labels.getFirst().getText().equals(Text.get(key))
+                            && labels.getLast().getText().equals(Text.decimalInput(expected));
+                }), () -> "Missing highlighted reading: " + key);
+    }
+
     private static void assertLabel(Parent root, String expected) {
         assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().equals(expected)),
                 () -> "Missing label: " + expected);
@@ -367,6 +436,16 @@ class DesktopSmokeTest {
     private static void assertLabelContains(Parent root, String expected) {
         assertTrue(nodes(root, Label.class).stream().anyMatch(label -> label.getText().contains(expected)),
                 () -> "Missing reading: " + expected);
+    }
+
+    private static long imageHash(Node node) {
+        var image = node.snapshot(null, null);
+        var pixels = image.getPixelReader();
+        long hash = 1;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) hash = 31 * hash + pixels.getArgb(x, y);
+        }
+        return hash;
     }
 
     private static void capture(Parent root, String name) throws java.io.IOException {

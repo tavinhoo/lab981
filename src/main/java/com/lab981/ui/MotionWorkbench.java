@@ -33,7 +33,11 @@ public final class MotionWorkbench {
     }
     public record ChoiceParameter(String key, List<Choice> choices) {}
     public record Milestone(String label, double time) {}
-    public record Reading(String key, DoubleFunction<String> full, DoubleFunction<String> compact) {}
+    public record Reading(String key, DoubleFunction<String> full, DoubleFunction<String> compact, Reading observed) {
+        public Reading(String key, DoubleFunction<String> full, DoubleFunction<String> compact) {
+            this(key, full, compact, null);
+        }
+    }
     public record ReadingGroup(String title, List<Reading> readings) {}
     public record Readouts(List<Reading> focus, List<ReadingGroup> detail, DoubleFunction<String> status) {
         public Readouts(List<Reading> focus, List<ReadingGroup> detail) {
@@ -68,7 +72,7 @@ public final class MotionWorkbench {
     private final MotionScene scene = new MotionScene();
     private final MotionGraph graph = new MotionGraph();
     private final Slider time = new Slider();
-    private final Label clock = Controls.label("", "reading");
+    private final Label clock = Controls.label("", "motion-clock");
     private final VBox readingHighlights = new VBox(7);
     private final VBox readingDetails = new VBox(10);
     private final TitledPane detailPane = ReadingPanel.details("readings.details", readingDetails);
@@ -80,6 +84,7 @@ public final class MotionWorkbench {
     private final Controls.NumberField prediction = new Controls.NumberField("motion.answer", "action.check",
             BigDecimal.valueOf(-1e12), BigDecimal.valueOf(1e12), this::check);
     private Run run;
+    private TrajectoryDisplay display = TrajectoryDisplay.selected();
     private boolean playing;
     private long previous;
     private final AnimationTimer timer = new AnimationTimer() {
@@ -166,7 +171,12 @@ public final class MotionWorkbench {
                 graph.setTime(time.getValue());
             }
         });
-        HBox playback = new HBox(10, play, time, clock);
+        scene.setDisplay(display);
+        graph.setDisplay(display);
+        clock.setMinWidth(175);
+        clock.setPrefWidth(175);
+        clock.setMaxWidth(175);
+        HBox playback = new HBox(10, play, time, clock, TrajectoryDisplay.control(this::changeDisplay));
         playback.setPadding(new Insets(10, 0, 6, 0));
         HBox.setHgrow(time, Priority.ALWAYS);
         milestoneBar.managedProperty().bind(milestoneBar.visibleProperty());
@@ -192,6 +202,13 @@ public final class MotionWorkbench {
         configure(next);
         prediction.clear();
         feedback.setText("");
+    }
+
+    private void changeDisplay(TrajectoryDisplay mode) {
+        display = mode;
+        scene.setDisplay(mode);
+        graph.setDisplay(mode);
+        render(time.getValue());
     }
 
     private void reset() {
@@ -236,7 +253,9 @@ public final class MotionWorkbench {
 
     private void render(double selected) {
         if (run == null) return;
-        clock.setText(Text.get("motion.clock", Text.number(selected), Text.number(run.end())));
+        clock.setText(display == TrajectoryDisplay.ANIMATED && selected < run.end()
+                ? Text.get("trajectory.elapsedClock", Text.number(selected))
+                : Text.get("motion.clock", Text.number(selected), Text.number(run.end())));
         updateReadings(focusLabels, selected);
         if (detailPane.isExpanded()) updateReadings(detailLabels, selected);
         scene.setTime(selected);
@@ -248,8 +267,15 @@ public final class MotionWorkbench {
         detailLabels.clear();
         VBox[] tiles = readouts.focus().stream().map(reading -> {
             Label value = Controls.label("", "reading");
-            focusLabels.add(new ReadingLabel(value, reading.compact()));
-            return ReadingPanel.tile(reading.key(), value);
+            VBox tile = ReadingPanel.tile(reading.key(), value);
+            Label name = (Label) tile.getChildren().getFirst();
+            focusLabels.add(new ReadingLabel(name, t -> {
+                String label = Text.get(focusReading(reading, t).key());
+                return reading.observed() != null && display == TrajectoryDisplay.STATIC && t < run.end()
+                        ? Text.get("readings.predicted", label) : label;
+            }));
+            focusLabels.add(new ReadingLabel(value, t -> focusReading(reading, t).compact().apply(t)));
+            return tile;
         }).toArray(VBox[]::new);
         Label status = Controls.label("", "reading-status");
         status.visibleProperty().bind(status.textProperty().isNotEmpty());
@@ -275,6 +301,11 @@ public final class MotionWorkbench {
 
     private static void updateReadings(List<ReadingLabel> labels, double time) {
         for (ReadingLabel label : labels) label.update(time);
+    }
+
+    private Reading focusReading(Reading reading, double selected) {
+        return reading.observed() != null && display == TrajectoryDisplay.ANIMATED && selected < run.end()
+                ? reading.observed() : reading;
     }
 
     private void togglePlay() {
@@ -304,6 +335,10 @@ public final class MotionWorkbench {
     public static Reading reading(String key, DoubleUnaryOperator value, String unit) {
         return new Reading(key, time -> formatReading(value.applyAsDouble(time), unit, false),
                 time -> formatReading(value.applyAsDouble(time), unit, true));
+    }
+
+    public static Reading forecast(Reading result, Reading observed) {
+        return new Reading(result.key(), result.full(), result.compact(), observed);
     }
 
     public static Reading note(DoubleFunction<String> text) {

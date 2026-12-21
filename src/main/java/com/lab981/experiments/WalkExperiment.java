@@ -8,6 +8,7 @@ import com.lab981.ui.Controls;
 import com.lab981.ui.CourtView;
 import com.lab981.ui.ReadingPanel;
 import com.lab981.ui.Text;
+import com.lab981.ui.TrajectoryDisplay;
 import javafx.scene.Node;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Rectangle2D;
@@ -17,12 +18,15 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 
 public final class WalkExperiment {
     private final WalkModel model = new WalkModel();
-    private WalkModel.Sample sample = model.sample(1);
-    private final Slider progress = new Slider(0, 1, 1);
+    private WalkModel.Sample sample = model.sample(0);
+    private final Slider progress = new Slider(0, 1, 0);
+    private TrajectoryDisplay display = TrajectoryDisplay.selected();
+    private final Label waypoints = Controls.label("", "muted");
     private final Button play = Controls.button("motion.play", "primary", this::toggle);
     private boolean playing;
     private long previous;
@@ -64,7 +68,11 @@ public final class WalkExperiment {
                 ReadingPanel.details("readings.details", new VBox(4,
                         Controls.label(Text.get("walk.current"), "field-label"), current)),
                 Controls.label(Text.get("tools.settings"), "section-title"),
-                start, move, Controls.label(Text.get("walk.progress"), "field-label"), progress, play,
+                start, move, waypoints, Controls.label(Text.get("walk.progress"), "field-label"), progress,
+                new HBox(8, play, TrajectoryDisplay.control(mode -> {
+                    display = mode;
+                    court.redraw();
+                })),
                 Controls.button("action.reset", "secondary", this::reset),
                 Controls.label(Text.get("tools.predict"), "section-title"),
                 Controls.label(Text.get("walk.challenge"), "challenge"), feedback,
@@ -83,7 +91,9 @@ public final class WalkExperiment {
     private void refresh() {
         pause();
         start.setValue(model.start());
-        progress.setValue(1);
+        progress.setValue(0);
+        waypoints.setText(Text.get("walk.waypoints", model.positions().stream().map(Text::number)
+                .collect(java.util.stream.Collectors.joining(" → "))));
         play.setDisable(model.distance().signum() == 0);
         progress.setDisable(play.isDisabled());
         render();
@@ -133,7 +143,8 @@ public final class WalkExperiment {
             g.setFill(Color.web("#334e60"));
             g.fillText(Text.get("track.origin"), origin + 6, y + 36);
             g.fillText(Text.get("track.positive"), getWidth() - 165, y - 69);
-            List<BigDecimal> positions = model.positions();
+            List<BigDecimal> positions = display == TrajectoryDisplay.ANIMATED
+                    ? model.pathThrough(sample.distance()) : model.positions();
             for (int i = 1; i < positions.size(); i++) {
                 double lane = y - 15 - ((i - 1) % 3) * 10;
                 arrow(g, x(positions.get(i - 1)), x(positions.get(i)), lane, BLUE);

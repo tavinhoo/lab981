@@ -31,9 +31,10 @@ public final class ProjectileExperiment {
                         series("plane.vy", model::vy, ORANGE)), true),
                 new MotionGraph.Chart(Text.get("motion.accelerationChart"), List.of(series("plane.ax", t -> model.ax(), BLUE),
                         series("plane.ay", t -> model.ay(), ORANGE)), true)),
-                new Readouts(List.of(reading("readings.predictedRange", t -> model.range(), "m"),
+                new Readouts(List.of(forecast(reading("projectile.range", t -> model.range(), "m"),
+                                reading("readings.x", model::x, "m")),
                                 reading("vertical.heightNow", model::y, "m")),
-                        List.of(new ReadingGroup("readings.results", List.of(
+                        List.of(new ReadingGroup("readings.forecast", List.of(
                                         reading("projectile.range", t -> model.range(), "m"),
                                         reading("vertical.flight", t -> end, "s"),
                                         reading("vertical.maximum", t -> model.vertical().maxHeight(), "m"))),
