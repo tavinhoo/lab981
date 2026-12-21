@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(20, buttons(root, "catalog.open").size());
+                assertEquals(21, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -458,6 +458,13 @@ class DesktopSmokeTest {
                 assertReading(root, "gas.isochoric.work", "0 J");
                 capture(root, "module3-gas");
                 buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(20).fire();
+                layout(root);
+                assertLabel(root,Text.get("oscillation.title"));
+                nodes(root,Slider.class).getFirst().setValue(1);
+                capture(root,"module3-oscillation");
+                buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
                 stage.close();
