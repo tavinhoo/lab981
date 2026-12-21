@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(17, buttons(root, "catalog.open").size());
+                assertEquals(18, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -428,6 +428,21 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 assertLabel(root, Text.get("review.progress", 1, 9));
                 assertLabel(root, Text.get("review.score", 0, 9));
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(17).fire();
+                layout(root);
+                assertLabel(root, Text.get("calorimetry.title"));
+                assertFocus(root, "calorimetry.equilibrium", "40 °C");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "60");
+                assertFocus(root, "calorimetry.equilibrium", "60 °C");
+                enter(fields.get(1), "101");
+                assertFocus(root, "calorimetry.equilibrium", "60 °C");
+                buttons(root, "action.reset").getFirst().fire();
+                assertFocus(root, "calorimetry.equilibrium", "40 °C");
+                enter(fields.get(4), "40");
+                capture(root, "module3-calorimetry");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
