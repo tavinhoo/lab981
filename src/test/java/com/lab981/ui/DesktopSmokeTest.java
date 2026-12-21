@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(8, buttons(root, "catalog.open").size());
+                assertEquals(9, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -304,6 +304,21 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 assertLabel(root, Text.get("review.progress", 1, 8));
                 assertLabel(root, Text.get("review.score", 0, 8));
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(8).fire();
+                layout(root);
+                assertLabel(root, Text.get("force.title"));
+                assertFocus(root, "force.net", "10 N");
+                assertFocus(root, "accelerated.acceleration", "5 m/s²");
+                capture(root, "module2-force");
+                fields = nodes(root, TextField.class);
+                enter(fields.get(1), "0");
+                enter(fields.get(3), "2");
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(3);
+                assertFocus(root, "accelerated.velocity", "2 m/s");
+                assertFocus(root, "force.net", "0 N");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
             } finally {

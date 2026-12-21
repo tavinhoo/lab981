@@ -8,6 +8,7 @@ import com.lab981.experiments.VerticalExperiment;
 import com.lab981.experiments.ProjectileExperiment;
 import com.lab981.experiments.CircularExperiment;
 import com.lab981.experiments.ReviewExperiment;
+import com.lab981.experiments.ForceExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -94,6 +95,9 @@ public final class LabApplication extends Application {
                 card("circular", "basketball.png", () -> open(new CircularExperiment().view())),
                 card("review", "marker-blue.png", () -> open(new ReviewExperiment().view())));
         content.getChildren().add(cards);
+        FlowPane mechanics = new FlowPane(18, 16,
+                card("force", "cart-blue.png", () -> open(new ForceExperiment().view())));
+        content.getChildren().addAll(Controls.label(Text.get("catalog.module2"), "section-title"), mechanics);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
