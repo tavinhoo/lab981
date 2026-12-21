@@ -16,6 +16,7 @@ import com.lab981.experiments.ImpulseExperiment;
 import com.lab981.experiments.CollisionExperiment;
 import com.lab981.experiments.GravitationExperiment;
 import com.lab981.experiments.FloatExperiment;
+import com.lab981.experiments.CalorimetryExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -113,6 +114,9 @@ public final class LabApplication extends Application {
         mechanics.getChildren().add(card("fluid", "wood-block.png", () -> open(new FloatExperiment().view())));
         mechanics.getChildren().add(card("mechanicsReview", "cart-blue.png", () -> open(ReviewExperiment.mechanics().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module2"), "section-title"), mechanics);
+        FlowPane thermal = new FlowPane(18, 16,
+                card("calorimetry", "science-room.png", () -> open(new CalorimetryExperiment().view())));
+        content.getChildren().addAll(Controls.label(Text.get("catalog.module3"), "section-title"), thermal);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
