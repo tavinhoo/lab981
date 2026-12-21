@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(24, buttons(root, "catalog.open").size());
+                assertEquals(25, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -442,6 +442,7 @@ class DesktopSmokeTest {
                 buttons(root, "action.reset").getFirst().fire();
                 assertFocus(root, "calorimetry.equilibrium", "40 °C");
                 enter(fields.get(4), "40");
+                assertLabel(root,Text.get("motion.correct",Text.number(40),Text.get("calorimetry.reason",Text.number(40))));
                 capture(root, "module3-calorimetry");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -449,6 +450,11 @@ class DesktopSmokeTest {
                 layout(root);
                 assertFocus(root, "heating.temperature", "0 °C");
                 assertFocus(root, "heating.liquid", "50 %");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(1),"376");
+                assertFocus(root,"heating.liquid","100 %");
+                buttons(root,"action.reset").getFirst().fire();
+                assertFocus(root,"heating.liquid","50 %");
                 capture(root, "module3-heating");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -456,6 +462,11 @@ class DesktopSmokeTest {
                 layout(root);
                 assertFocus(root, "gas.efficiency", "50 %");
                 assertReading(root, "gas.isochoric.work", "0 J");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(2),"1");
+                assertFocus(root,"gas.isothermal.pressure","99.77 kPa");
+                buttons(root,"action.reset").getFirst().fire();
+                assertFocus(root,"gas.isothermal.pressure","199.55 kPa");
                 capture(root, "module3-gas");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
@@ -464,13 +475,19 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("oscillation.title"));
                 nodes(root,Slider.class).getFirst().setValue(1);
                 capture(root,"module3-oscillation");
+                buttons(root,"action.reset").getFirst().fire();
+                assertEquals(0,nodes(root,Slider.class).getFirst().getValue());
+                assertFocus(root,"oscillation.pendulumPeriod","2.01 s");
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
                 buttons(root,"catalog.open").get(21).fire();
                 layout(root);
                 assertFocus(root,"wave.speed","6 m/s");
-                nodes(root,Slider.class).getFirst().setValue(.25);
+                nodes(root,Slider.class).getFirst().setValue(.125);
+                assertReading(root,"wave.point","0.4 m");
                 capture(root,"module3-wave");
+                buttons(root,"action.reset").getFirst().fire();
+                assertEquals(0,nodes(root,Slider.class).getFirst().getValue());
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
                 buttons(root,"catalog.open").get(22).fire();
@@ -500,6 +517,23 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("imaging.real",Text.get("imaging.inverted")));
                 nodes(root,ComboBox.class).getFirst().getSelectionModel().select(3);
                 assertLabel(root,Text.get("imaging.virtual",Text.get("imaging.upright")));
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(24).fire();
+                layout(root);
+                assertLabel(root,Text.get("thermalReview.title"));
+                for(var question:com.lab981.model.ThermalReviewSession.Question.values()) {
+                    int option=question==com.lab981.model.ThermalReviewSession.Question.MIX?0:question.correctOption();
+                    nodes(root,RadioButton.class).get(option).fire();
+                    buttons(root,"action.check").getFirst().fire();
+                    if(question==com.lab981.model.ThermalReviewSession.Question.REFRACTION)capture(root,"module3-review");
+                    buttons(root,question==com.lab981.model.ThermalReviewSession.Question.LENS?"review.finish":"review.next").getFirst().fire();
+                    layout(root);
+                }
+                assertLabel(root,Text.get("review.completed"));
+                assertLabel(root,Text.get("review.score",8,9));
+                buttons(root,"action.reset").getFirst().fire();
+                assertLabel(root,Text.get("review.score",0,9));
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
