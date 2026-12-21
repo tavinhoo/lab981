@@ -20,8 +20,9 @@ public final class MotionScene extends Pane {
     private final Canvas annotations = new Canvas();
     private final List<Track> tracks = new ArrayList<>();
     private double xMin, xMax, yMin, yMax;
-    private double dataXMin, dataXMax, dataYMin, dataYMax;
     private double time;
+    private double duration;
+    private TrajectoryDisplay display = TrajectoryDisplay.ANIMATED;
     private boolean plane;
     private boolean verticalOnly;
     private boolean topDown;
@@ -38,6 +39,8 @@ public final class MotionScene extends Pane {
     }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
+        this.duration = duration;
+        this.time = 0;
         this.plane = plane;
         getChildren().removeAll(tracks.stream().map(Track::sprite).toList());
         tracks.clear();
@@ -60,8 +63,6 @@ public final class MotionScene extends Pane {
             tracks.add(new Track(body, positions, markers, sprite));
             getChildren().add(sprite);
         }
-        dataXMin = xMin; dataXMax = xMax;
-        dataYMin = yMin; dataYMax = yMax;
         verticalOnly = plane && xMax == xMin;
         if (xMax == xMin) { xMin -= 1; xMax += 1; }
         if (yMax == yMin) { yMin -= 1; yMax += 1; }
@@ -75,6 +76,12 @@ public final class MotionScene extends Pane {
 
     public void setTime(double time) {
         this.time = time;
+        drawMoving();
+    }
+
+    public void setDisplay(TrajectoryDisplay display) {
+        this.display = display;
+        drawPaths();
         drawMoving();
     }
 
@@ -116,39 +123,30 @@ public final class MotionScene extends Pane {
             g.strokeLine(x(xMin), y(0), x(xMax), y(0));
             g.fillText(Text.get("motion.xAxis"), x(xMax) - 32, y(0) - 12);
             int xTicks = Math.max(1, Math.min(4, (int) ((x(xMax) - x(xMin)) / 70)));
-            for (int i = 0; i <= xTicks; i++) {
-                double value = dataXMin + (dataXMax - dataXMin) * i / xTicks;
+            for (double value : AxisTicks.values(xMin, xMax, AxisTicks.step(xMax - xMin, xTicks))) {
                 g.strokeLine(x(value), y(0) - 4, x(value), y(0) + 4);
                 g.fillText(Text.axis(value), x(value) - 12, y(0) + 18);
-                if (dataXMin == dataXMax) break;
             }
         }
         if (plane) {
             g.strokeLine(x(0), y(yMin), x(0), y(yMax));
             g.fillText(Text.get("motion.yAxis"), x(0) + 6, y(yMax) - 5);
             int yTicks = Math.max(1, Math.min(4, (int) ((y(yMin) - y(yMax)) / 35)));
-            for (int i = 0; i <= yTicks; i++) {
-                double value = dataYMin + (dataYMax - dataYMin) * i / yTicks;
+            for (double value : AxisTicks.values(yMin, yMax, AxisTicks.step(yMax - yMin, yTicks))) {
                 if (value == 0 && !verticalOnly) continue;
                 g.strokeLine(x(0) - 5, y(value), x(0) + 5, y(value));
                 g.fillText(Text.axis(value), x(0) - 45, y(value) + 4);
-                if (dataYMin == dataYMax) break;
             }
             g.setFill(Color.web("#246b99"));
             g.fillText(Text.get("motion.velocityVector"), 28, 25);
             g.setFill(Color.web("#b65a3d"));
             g.fillText(Text.get("motion.accelerationVector"), 160, 25);
         }
-        for (Track track : tracks) {
-            g.setStroke(track.body().color());
-            g.setLineWidth(2);
-            g.beginPath();
-            boolean first = true;
-            for (Position position : track.path()) {
-                if (first) { g.moveTo(x(position.x()), y(position.y())); first = false; }
-                else g.lineTo(x(position.x()), y(position.y()));
+        if (display == TrajectoryDisplay.STATIC) {
+            int lane = 0;
+            for (Track track : tracks) {
+                drawTrace(g, track, track.path(), plane ? 0 : lane++ * 48);
             }
-            g.stroke();
         }
         if (!topDown) {
             g.setFill(Color.web("#334e60"));
@@ -166,6 +164,9 @@ public final class MotionScene extends Pane {
             double px = x(state.x());
             double py = y(state.y());
             double offset = plane ? 0 : lane++ * 48;
+            if (display == TrajectoryDisplay.ANIMATED) {
+                drawTrace(g, track, Samples.prefix(track.path(), duration, time, t -> state), offset);
+            }
             if (!topDown) {
                 g.setFill(track.body().color());
                 int visible = Math.min(track.quarterSeconds().size(), (int)(time / 0.25) + 1);
@@ -203,6 +204,20 @@ public final class MotionScene extends Pane {
                 vector(g, px, py, state.ax(), state.ay(), Color.web("#b65a3d"));
             }
         }
+    }
+
+    private void drawTrace(GraphicsContext g, Track track, List<Position> positions, double offset) {
+        if (positions.isEmpty()) return;
+        g.setStroke(track.body().color());
+        g.setLineWidth(2);
+        Position first = positions.getFirst();
+        g.beginPath();
+        g.moveTo(x(first.x()), y(first.y()) - offset);
+        for (int i = 1; i < positions.size(); i++) {
+            Position point = positions.get(i);
+            g.lineTo(x(point.x()), y(point.y()) - offset);
+        }
+        g.stroke();
     }
 
     private void vector(GraphicsContext g, double px, double py, double dx, double dy, Color color) {

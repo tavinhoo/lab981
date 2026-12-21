@@ -31,12 +31,13 @@ public final class VerticalExperiment {
                 new MotionGraph.Chart(Text.get("motion.accelerationChart"), List.of(series("accelerated.acceleration", t -> model.acceleration(), ORANGE)), true)),
                 new Readouts(List.of(reading("vertical.heightNow", model::height, "m"),
                                 reading("vertical.velocity", model::velocity, "m/s"),
-                                reading("vertical.flight", t -> end, "s")),
+                                forecast(reading("vertical.flight", t -> end, "s"),
+                                        reading("readings.elapsed", t -> t, "s"))),
                         List.of(new ReadingGroup("readings.instant", List.of(
                                         reading("vertical.heightNow", model::height, "m"),
                                         reading("vertical.velocity", model::velocity, "m/s"),
                                         reading("accelerated.acceleration", t -> model.acceleration(), "m/s²"))),
-                                new ReadingGroup("readings.results", List.of(
+                                new ReadingGroup("readings.forecast", List.of(
                                         reading("vertical.flight", t -> end, "s"),
                                         reading("vertical.maximum", t -> model.maxHeight(), "m"),
                                         reading("vertical.apexTime", t -> model.apexTime(), "s"),

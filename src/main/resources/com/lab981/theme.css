@@ -57,3 +57,8 @@
     -fx-font-weight: bold;
 }
 .reading-details > .content { -fx-background-color: white; -fx-padding: 10px; }
+.motion-clock {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #246b99;
+}

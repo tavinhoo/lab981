@@ -34,6 +34,21 @@ public final class WalkModel {
 
     public record Sample(BigDecimal position, BigDecimal distance, int direction, boolean finished) {}
 
+    public List<BigDecimal> pathThrough(BigDecimal traveled) {
+        List<BigDecimal> path = new ArrayList<>();
+        path.add(start());
+        BigDecimal remaining = traveled;
+        for (int i = 1; i < positions.size() && remaining.signum() > 0; i++) {
+            BigDecimal from = positions.get(i - 1);
+            BigDecimal delta = positions.get(i).subtract(from);
+            if (delta.signum() == 0) continue;
+            BigDecimal length = remaining.min(delta.abs());
+            path.add(from.add(length.multiply(BigDecimal.valueOf(delta.signum()))));
+            remaining = remaining.subtract(length);
+        }
+        return path;
+    }
+
     public Sample sample(double fraction) {
         if (!(fraction >= 0 && fraction <= 1)) throw new IllegalArgumentException("range");
         BigDecimal traveled = distance.multiply(BigDecimal.valueOf(fraction));
