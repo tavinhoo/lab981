@@ -86,11 +86,12 @@ public final class MotionWorkbench {
     private Run run;
     private TrajectoryDisplay display = TrajectoryDisplay.selected();
     private boolean playing;
+    private double playbackRate = 1;
     private long previous;
     private final AnimationTimer timer = new AnimationTimer() {
         @Override public void handle(long now) {
             if (previous != 0) {
-                double next = Math.min(run.end(), time.getValue() + (now - previous) / 1e9);
+                double next = Math.min(run.end(), time.getValue() + (now - previous) / 1e9 * playbackRate);
                 time.setValue(next);
                 if (next >= run.end()) pause();
             }
@@ -112,6 +113,17 @@ public final class MotionWorkbench {
 
     public MotionWorkbench withTopDownCourt() {
         scene.useTopDownCourt();
+        return this;
+    }
+
+    public MotionWorkbench withTopDownBackdrop(String asset) {
+        scene.useTopDownBackdrop(asset);
+        return this;
+    }
+
+    public MotionWorkbench withPlaybackRate(double rate) {
+        if (!(rate > 0) || !Double.isFinite(rate)) throw new IllegalArgumentException("range");
+        playbackRate = rate;
         return this;
     }
 
@@ -352,7 +364,7 @@ public final class MotionWorkbench {
 
     private static String formatReading(double value, String unit, boolean compact) {
         if (Double.isNaN(value)) return Text.get("motion.undefined");
-        return (compact ? Text.summaryNumber(value) : Text.number(value)) + " " + unit;
+        return (compact ? Text.summaryNumber(value) : Text.number(value)) + (unit.isEmpty() ? "" : " " + unit);
     }
 
     public static MotionGraph.Series series(String label, java.util.function.DoubleUnaryOperator values, Color color) {
