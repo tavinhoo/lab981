@@ -6,6 +6,8 @@ import com.lab981.model.Motion1D;
 import com.lab981.model.ProjectileMotion;
 import com.lab981.model.ReviewSession;
 import com.lab981.model.ReviewSession.Question;
+import com.lab981.model.QuizSession;
+import com.lab981.model.MechanicsReviewSession;
 import com.lab981.model.Unit;
 import com.lab981.model.VerticalMotion;
 import com.lab981.model.WalkModel;
@@ -29,7 +31,8 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public final class ReviewExperiment {
-    private final ReviewSession session = new ReviewSession();
+    private final QuizSession<? extends QuizSession.Question> session;
+    private final String prefix;
     private final ImageView background = new ImageView();
     private final ImageView object = new ImageView();
     private final Label context = Controls.label("", "muted");
@@ -43,6 +46,19 @@ public final class ReviewExperiment {
     private final MotionGraph graph = new MotionGraph();
     private final Button check = Controls.button("action.check", "primary", this::check);
     private final Button next = Controls.button("review.next", "secondary", this::next);
+
+    public ReviewExperiment() {
+        this(new ReviewSession(), "review");
+    }
+
+    private ReviewExperiment(QuizSession<? extends QuizSession.Question> session, String prefix) {
+        this.session = session;
+        this.prefix = prefix;
+    }
+
+    public static ReviewExperiment mechanics() {
+        return new ReviewExperiment(new MechanicsReviewSession(), "mechanicsReview");
+    }
 
     public Node view() {
         object.setFitHeight(84);
@@ -76,24 +92,30 @@ public final class ReviewExperiment {
         workspace.setMinWidth(400);
         workspace.setPrefWidth(760);
         workspace.getStyleClass().add("motion-workspace");
-        return new Bench("review", workspace, tools);
+        return new Bench(prefix, workspace, tools);
     }
 
     private void showQuestion() {
-        Question question = session.current();
-        String key = "review." + question.key();
+        QuizSession.Question question = session.current();
+        String key = prefix + "." + question.key();
         progress.setText(Text.get("review.progress", session.index() + 1, session.size()));
         score.setText(Text.get("review.score", session.score(), session.size()));
         context.setText(Text.get(key + ".context"));
         prompt.setText(Text.get(key + ".question"));
-        background.setImage(Text.image(question == Question.CIRCULAR ? "court-top.png" : "court.png"));
-        object.setImage(Text.image(switch (question) {
-            case MEASUREMENT -> "marker-blue.png";
-            case WALK, REFERENCE, UNIFORM, ACCELERATION -> "student.png";
-            case PROJECTILE -> "soccer-ball.png";
-            case VERTICAL, CIRCULAR -> "basketball.png";
-        }));
-        configureGraph(question);
+        if (question instanceof Question kinematics) {
+            background.setImage(Text.image(kinematics == Question.CIRCULAR ? "court-top.png" : "court.png"));
+            object.setImage(Text.image(switch (kinematics) {
+                case MEASUREMENT -> "marker-blue.png";
+                case WALK, REFERENCE, UNIFORM, ACCELERATION -> "student.png";
+                case PROJECTILE -> "soccer-ball.png";
+                case VERTICAL, CIRCULAR -> "basketball.png";
+            }));
+            configureGraph(kinematics);
+        } else if (question instanceof MechanicsReviewSession.Question mechanics) {
+            background.setImage(Text.image(MechanicsReviewContent.background(mechanics)));
+            object.setImage(Text.image(MechanicsReviewContent.asset(mechanics)));
+            graph.setVisible(false);
+        }
         selection.getToggles().clear();
         options.getChildren().clear();
         for (int index = 0; index < 3; index++) {
@@ -138,10 +160,12 @@ public final class ReviewExperiment {
 
     private void check() {
         if (selection.getSelectedToggle() == null || session.answered()) return;
-        Question question = session.current();
+        QuizSession.Question question = session.current();
         boolean correct = session.answer((int) selection.getSelectedToggle().getUserData());
-        String answer = Text.get("review." + question.key() + ".option" + question.correctOption());
-        feedback.setText(Text.get(correct ? "review.correct" : "review.incorrect", answer, explanation(question)));
+        String answer = Text.get(prefix + "." + question.key() + ".option" + question.correctOption());
+        String reason = question instanceof Question kinematics ? explanation(kinematics)
+                : MechanicsReviewContent.explanation((MechanicsReviewSession.Question) question);
+        feedback.setText(Text.get(correct ? "review.correct" : "review.incorrect", answer, reason));
         score.setText(Text.get("review.score", session.score(), session.size()));
         options.getChildren().forEach(option -> option.setDisable(true));
         check.setDisable(true);
@@ -199,7 +223,7 @@ public final class ReviewExperiment {
         }
         progress.setText(Text.get("review.completed"));
         score.setText(Text.get("review.score", session.score(), session.size()));
-        context.setText(Text.get("review.finishedContext"));
+        context.setText(Text.get(prefix + ".finishedContext"));
         prompt.setText(Text.get("review.finishedPrompt", session.score(), session.size()));
         graph.setVisible(false);
         options.getChildren().clear();
