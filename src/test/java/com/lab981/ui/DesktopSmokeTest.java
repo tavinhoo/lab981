@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(16, buttons(root, "catalog.open").size());
+                assertEquals(17, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -400,9 +400,34 @@ class DesktopSmokeTest {
                 readingDetails(root).setExpanded(false);
                 capture(root, "module2-fluid");
                 fields = nodes(root, TextField.class);
+                enter(fields.get(2), "0.03");
+                assertFocus(root, "fluid.buoyancy", "147.15 N");
+                enter(fields.get(2), "1e309");
+                assertLabel(root, Text.get("error.number"));
+                assertFocus(root, "fluid.buoyancy", "147.15 N");
                 enter(fields.getFirst(), "1500");
                 assertFocus(root, "fluid.submerged", "100 %");
                 assertLabel(root, Text.get("fluid.sinks"));
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(16).fire();
+                layout(root);
+                assertLabel(root, Text.get("mechanicsReview.title"));
+                for (var question : com.lab981.model.MechanicsReviewSession.Question.values()) {
+                    int option = question == com.lab981.model.MechanicsReviewSession.Question.FORCE ? 0 : question.correctOption();
+                    nodes(root, RadioButton.class).get(option).fire();
+                    buttons(root, "action.check").getFirst().fire();
+                    if (question == com.lab981.model.MechanicsReviewSession.Question.WORK) capture(root, "module2-review");
+                    buttons(root, question == com.lab981.model.MechanicsReviewSession.Question.PRESSURE
+                            ? "review.finish" : "review.next").getFirst().fire();
+                    layout(root);
+                }
+                assertLabel(root, Text.get("review.completed"));
+                assertLabel(root, Text.get("review.score", 8, 9));
+                capture(root, "module2-review-complete");
+                buttons(root, "action.reset").getFirst().fire();
+                assertLabel(root, Text.get("review.progress", 1, 9));
+                assertLabel(root, Text.get("review.score", 0, 9));
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
