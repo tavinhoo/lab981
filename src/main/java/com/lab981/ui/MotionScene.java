@@ -15,9 +15,13 @@ public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
     public record Force(String label, double x, double y) {}
     public record Body(String asset, String label, DoubleFunction<Position> at, Color color,
-                       DoubleFunction<List<Force>> forces) {
+                       DoubleFunction<List<Force>> forces, Double incline) {
         public Body(String asset, String label, DoubleFunction<Position> at, Color color) {
-            this(asset, label, at, color, t -> List.of());
+            this(asset, label, at, color, t -> List.of(), null);
+        }
+        public Body(String asset, String label, DoubleFunction<Position> at, Color color,
+                    DoubleFunction<List<Force>> forces) {
+            this(asset, label, at, color, forces, null);
         }
     }
     private record Track(Body body, List<Position> path, List<Position> quarterSeconds, ImageView sprite) {}
@@ -69,7 +73,7 @@ public final class MotionScene extends Pane {
             tracks.add(new Track(body, positions, markers, sprite));
             getChildren().add(sprite);
         }
-        verticalOnly = plane && xMax == xMin;
+        verticalOnly = plane && xMax == xMin && bodies.stream().noneMatch(body -> body.incline() != null);
         if (xMax == xMin) { xMin -= 1; xMax += 1; }
         if (yMax == yMin) { yMin -= 1; yMax += 1; }
         double xPad = (xMax - xMin) * 0.05;
@@ -147,6 +151,14 @@ public final class MotionScene extends Pane {
             g.fillText(Text.get("motion.velocityVector"), 28, 25);
             g.setFill(Color.web("#b65a3d"));
             g.fillText(Text.get("motion.accelerationVector"), 160, 25);
+        }
+        for (Track track : tracks) {
+            if (track.body().incline() == null) continue;
+            double slope = Math.tan(track.body().incline());
+            g.setStroke(Color.web("#aa8c70"));
+            g.setLineWidth(5);
+            g.strokeLine(x(xMin), y(xMin * slope), x(xMax), y(xMax * slope));
+            break;
         }
         if (display == TrajectoryDisplay.STATIC) {
             int lane = 0;
