@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(23, buttons(root, "catalog.open").size());
+                assertEquals(24, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -482,6 +482,24 @@ class DesktopSmokeTest {
                 enter(fields.get(2),"1");
                 enter(fields.get(0),"50");
                 assertLabel(root,Text.get("light.tir"));
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(23).fire();
+                layout(root);
+                assertFocus(root,"imaging.imageDistance",Text.decimalInput("0.2 m"));
+                capture(root,"module3-imaging");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(0),Text.decimalInput("0.1"));
+                assertLabel(root,Text.get("imaging.infinity"));
+                capture(root,"module3-imaging-focal");
+                buttons(root,"action.reset").getFirst().fire();
+                assertFocus(root,"imaging.imageDistance",Text.decimalInput("0.2 m"));
+                nodes(root,ComboBox.class).getFirst().getSelectionModel().select(1);
+                assertLabel(root,Text.get("imaging.virtual",Text.get("imaging.upright")));
+                nodes(root,ComboBox.class).getFirst().getSelectionModel().select(2);
+                assertLabel(root,Text.get("imaging.real",Text.get("imaging.inverted")));
+                nodes(root,ComboBox.class).getFirst().getSelectionModel().select(3);
+                assertLabel(root,Text.get("imaging.virtual",Text.get("imaging.upright")));
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
