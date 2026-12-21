@@ -111,6 +111,7 @@ public final class LabApplication extends Application {
                 card("collision", "cart-orange.png", () -> open(new CollisionExperiment().view())));
         mechanics.getChildren().add(card("gravity", "earth.png", () -> open(new GravitationExperiment().view())));
         mechanics.getChildren().add(card("fluid", "wood-block.png", () -> open(new FloatExperiment().view())));
+        mechanics.getChildren().add(card("mechanicsReview", "cart-blue.png", () -> open(ReviewExperiment.mechanics().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module2"), "section-title"), mechanics);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
