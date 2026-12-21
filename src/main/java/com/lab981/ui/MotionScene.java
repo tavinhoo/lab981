@@ -13,7 +13,13 @@ import javafx.scene.paint.Color;
 /** Calibrated coordinates independent of the decorative background. */
 public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
-    public record Body(String asset, String label, DoubleFunction<Position> at, Color color) {}
+    public record Force(String label, double x, double y) {}
+    public record Body(String asset, String label, DoubleFunction<Position> at, Color color,
+                       DoubleFunction<List<Force>> forces) {
+        public Body(String asset, String label, DoubleFunction<Position> at, Color color) {
+            this(asset, label, at, color, t -> List.of());
+        }
+    }
     private record Track(Body body, List<Position> path, List<Position> quarterSeconds, ImageView sprite) {}
     private final ImageView background = new ImageView(Text.image("court.png"));
     private final Canvas paths = new Canvas();
@@ -69,7 +75,7 @@ public final class MotionScene extends Pane {
         double xPad = (xMax - xMin) * 0.05;
         double yPad = (yMax - yMin) * 0.05;
         xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
-        if (topDown) annotations.toFront();
+        if (topDown || bodies.stream().anyMatch(body -> !body.forces().apply(0).isEmpty())) annotations.toFront();
         drawPaths();
         drawMoving();
     }
@@ -203,7 +209,28 @@ public final class MotionScene extends Pane {
                 vector(g, px, py, state.vx(), state.vy(), Color.web("#246b99"));
                 vector(g, px, py, state.ax(), state.ay(), Color.web("#b65a3d"));
             }
+            int forceIndex = 0;
+            for (Force force : track.body().forces().apply(time)) {
+                if (force.x() == 0 && force.y() == 0) continue;
+                double centerY = py - offset - sprite.getBoundsInLocal().getHeight() / 2;
+                double anchorY = centerY + (force.y() == 0 ? 14 * (forceIndex++ % 2) : 0);
+                drawForce(g, px, anchorY, force);
+            }
         }
+    }
+
+    private void drawForce(GraphicsContext g, double px, double py, Force force) {
+        Color color = Color.web("#7953a1");
+        double magnitude = Math.hypot(force.x(), force.y());
+        double length = 18 + 34 * magnitude / (1 + magnitude);
+        double dx = force.x() / magnitude;
+        double dy = -force.y() / magnitude;
+        vector(g, px, py, force.x(), force.y(), color);
+        g.setFill(color);
+        double labelX = px + dx * (length + 5) - (dx < 0 ? 45 : 0);
+        double labelY = py + dy * (length + 9) + (dy == 0 ? -5 : 0);
+        g.fillText(force.label(), Math.max(18, Math.min(labelX, getWidth() - 8 - force.label().length() * 7)),
+                Math.max(16, Math.min(labelY, getHeight() - 8)));
     }
 
     private void drawTrace(GraphicsContext g, Track track, List<Position> positions, double offset) {
