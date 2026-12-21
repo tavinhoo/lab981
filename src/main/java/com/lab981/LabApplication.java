@@ -11,6 +11,7 @@ import com.lab981.experiments.ReviewExperiment;
 import com.lab981.experiments.ForceExperiment;
 import com.lab981.experiments.RampExperiment;
 import com.lab981.experiments.LeverExperiment;
+import com.lab981.experiments.EnergyExperiment;
 import com.lab981.ui.Controls;
 import com.lab981.ui.Text;
 import javafx.application.Application;
@@ -101,6 +102,7 @@ public final class LabApplication extends Application {
                 card("force", "cart-blue.png", () -> open(new ForceExperiment().view())));
         mechanics.getChildren().addAll(card("ramp", "wood-block.png", () -> open(new RampExperiment().view())),
                 card("lever", "wood-block.png", () -> open(new LeverExperiment().view())));
+        mechanics.getChildren().add(card("energy", "wood-block.png", () -> open(new EnergyExperiment().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module2"), "section-title"), mechanics);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
