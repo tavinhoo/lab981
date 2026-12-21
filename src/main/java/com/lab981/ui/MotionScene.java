@@ -36,6 +36,7 @@ public final class MotionScene extends Pane {
     private boolean plane;
     private boolean verticalOnly;
     private boolean topDown;
+    private boolean sharedTrack;
 
     public MotionScene() {
         setMinSize(400, 210);
@@ -47,6 +48,8 @@ public final class MotionScene extends Pane {
         background.setImage(Text.image("court-top.png"));
         topDown = true;
     }
+
+    public void useSharedTrack() { sharedTrack = true; }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
         this.duration = duration;
@@ -79,7 +82,7 @@ public final class MotionScene extends Pane {
         double xPad = (xMax - xMin) * 0.05;
         double yPad = (yMax - yMin) * 0.05;
         xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
-        if (topDown || bodies.stream().anyMatch(body -> !body.forces().apply(0).isEmpty())) annotations.toFront();
+        if (topDown || sharedTrack || bodies.stream().anyMatch(body -> !body.forces().apply(0).isEmpty())) annotations.toFront();
         drawPaths();
         drawMoving();
     }
@@ -163,7 +166,7 @@ public final class MotionScene extends Pane {
         if (display == TrajectoryDisplay.STATIC) {
             int lane = 0;
             for (Track track : tracks) {
-                drawTrace(g, track, track.path(), plane ? 0 : lane++ * 48);
+                drawTrace(g, track, track.path(), plane || sharedTrack ? 0 : lane++ * 48);
             }
         }
         if (!topDown) {
@@ -181,7 +184,7 @@ public final class MotionScene extends Pane {
             Position state = track.body().at().apply(time);
             double px = x(state.x());
             double py = y(state.y());
-            double offset = plane ? 0 : lane++ * 48;
+            double offset = plane || sharedTrack ? 0 : lane++ * 48;
             if (display == TrajectoryDisplay.ANIMATED) {
                 drawTrace(g, track, Samples.prefix(track.path(), duration, time, t -> state), offset);
             }
@@ -195,12 +198,17 @@ public final class MotionScene extends Pane {
             }
             if (!plane) vector(g, px, py - offset - 6, state.vx(), 0, track.body().color());
             ImageView sprite = track.sprite();
+            if (sharedTrack) {
+                sprite.setFitWidth(Math.min(100, Math.abs(x(1) - x(0))));
+                sprite.setFitHeight(80);
+            }
             sprite.setScaleX(state.vx() < 0 ? -1 : 1);
             sprite.relocate(px - sprite.getBoundsInLocal().getWidth() / 2,
                     py - sprite.getBoundsInLocal().getHeight() * (topDown ? 0.5 : 1) - offset);
             g.setFill(track.body().color());
             g.fillOval(px - 4, py - 4, 8, 8);
-            g.fillText(track.body().label(), px + 24, py - 10 - offset);
+            if (sharedTrack) g.fillText(track.body().label(), px - 4, py - sprite.getBoundsInLocal().getHeight() - 7);
+            else g.fillText(track.body().label(), px + 24, py - 10 - offset);
             if (offset > 0) {
                 g.setStroke(track.body().color());
                 g.setLineWidth(1);

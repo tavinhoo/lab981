@@ -115,6 +115,11 @@ public final class MotionWorkbench {
         return this;
     }
 
+    public MotionWorkbench withSharedTrack() {
+        scene.useSharedTrack();
+        return this;
+    }
+
     public Node view() {
         detailPane.expandedProperty().addListener((obs, before, expanded) -> {
             if (expanded) updateReadings(detailLabels, time.getValue());

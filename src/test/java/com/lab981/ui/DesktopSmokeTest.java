@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(12, buttons(root, "catalog.open").size());
+                assertEquals(14, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -352,6 +352,32 @@ class DesktopSmokeTest {
                 assertReading(root, "energy.comparisonPower", "15 W");
                 readingDetails(root).setExpanded(false);
                 capture(root, "module2-energy");
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(12).fire();
+                layout(root);
+                slider = nodes(root, Slider.class).getFirst();
+                slider.setValue(2);
+                assertFocus(root, "impulse.impulse", "20 N·s");
+                assertFocus(root, "impulse.deltaP", "20 kg·m/s");
+                capture(root, "module2-impulse");
+                buttons(root, "nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root, "catalog.open").get(13).fire();
+                layout(root);
+                buttons(root, "collision.contact").getFirst().fire();
+                assertFocus(root, "uniform.velocityA", "0 m/s");
+                assertFocus(root, "uniform.velocityB", "2 m/s");
+                capture(root, "module2-collision");
+                @SuppressWarnings("unchecked")
+                ComboBox<MotionWorkbench.Choice> collisionType = nodes(root, ComboBox.class).stream()
+                        .filter(box -> box.getValue() instanceof MotionWorkbench.Choice)
+                        .map(box -> (ComboBox<MotionWorkbench.Choice>) box).findFirst().orElseThrow();
+                collisionType.getSelectionModel().select(1);
+                buttons(root, "collision.contact").getFirst().fire();
+                assertFocus(root, "uniform.velocityA", "1 m/s");
+                assertFocus(root, "uniform.velocityB", "1 m/s");
+                assertReading(root, "impulse.totalP", "4 kg·m/s");
                 buttons(root, "nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
