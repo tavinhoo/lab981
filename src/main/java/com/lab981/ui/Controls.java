@@ -49,6 +49,7 @@ public final class Controls {
                         case "range" -> Text.get("error.range", Text.number(min), Text.number(max));
                         case "move" -> Text.get("error.move");
                         case "integer" -> Text.get("error.integer");
+                        case "wholeNumber" -> Text.get("error.wholeNumber");
                         default -> Text.get("error.number");
                     });
                 }
