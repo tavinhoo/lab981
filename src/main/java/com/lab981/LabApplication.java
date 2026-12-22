@@ -152,6 +152,7 @@ public final class LabApplication extends Application {
         modern.getChildren().add(card("spectrum","science-room.png",() -> open(new SpectrumExperiment().view())));
         modern.getChildren().add(card("relativity","science-room.png",() -> open(new RelativityExperiment().view())));
         modern.getChildren().add(card("decay","science-room.png",() -> open(new DecayExperiment().view())));
+        modern.getChildren().add(card("modernReview","science-room.png",() -> open(ReviewExperiment.modern().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module5"),"section-title"),modern);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
