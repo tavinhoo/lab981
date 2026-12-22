@@ -20,8 +20,9 @@ Lab 981 is an open-source project that helps high-school physics students test c
 | **2. Dynamics and Mechanical Interactions** | Newton's laws, friction, equilibrium, work and energy, impulse and collisions, gravitation, pressure, and buoyancy. |
 | **3. Thermal Physics, Waves, and Optics** | Temperature, calorimetry, phase changes, heat transfer, thermal expansion, gases, thermodynamics, oscillations, waves, sound, reflection, refraction, mirrors, and lenses. |
 | **4. Electricity and Magnetism** | Charges, electric field, potential, series and parallel DC circuits, power, energy, magnetic fields and forces, induction, generators, and transformers. |
+| **5. Modern Physics** | Photoelectric effect, atomic transitions and spectra, special relativity, and nuclear decay with half-life. |
 
-All four modules end with an interactive review. The [experiment guide](docs/experiment-guide.md) provides the suggested study order, examples to try, and the physics conventions used in the app.
+All five modules end with an interactive review. The [experiment guide](docs/experiment-guide.md) provides the suggested study order, examples to try, and the physics conventions used in the app.
 
 ## Inside the lab
 
