@@ -48,6 +48,7 @@ public final class Controls {
                     error.setText(switch (ex.getMessage()) {
                         case "range" -> Text.get("error.range", Text.number(min), Text.number(max));
                         case "move" -> Text.get("error.move");
+                        case "integer" -> Text.get("error.integer");
                         default -> Text.get("error.number");
                     });
                 }

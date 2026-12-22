@@ -19,8 +19,9 @@ O Lab 981 é um projeto open source que ajuda quem está estudando Física no en
 | **1. Fundamentos e Cinemática** | Medidas, unidades, distância e deslocamento, movimento uniforme e acelerado, queda livre, lançamento de projéteis e movimento circular. |
 | **2. Dinâmica e Interações Mecânicas** | Leis de Newton, atrito, equilíbrio, trabalho e energia, impulso e colisões, gravitação, pressão e empuxo. |
 | **3. Física Térmica, Ondas e Óptica** | Temperatura, calorimetria, mudanças de fase, transferência de calor, dilatação, gases, termodinâmica, oscilações, ondas, som, reflexão, refração, espelhos e lentes. |
+| **4. Eletricidade e Magnetismo** | Cargas, campo elétrico, potencial, circuitos CC em série e paralelo, potência, energia, campos e forças magnéticas, indução, geradores e transformadores. |
 
-Os três módulos terminam com uma revisão interativa. O [guia de experimentos](docs/experiment-guide.md), em inglês, reúne a ordem sugerida de estudo, exemplos para testar e as convenções físicas do app.
+Os quatro módulos terminam com uma revisão interativa. O [guia de experimentos](docs/experiment-guide.md), em inglês, reúne a ordem sugerida de estudo, exemplos para testar e as convenções físicas do app.
 
 ## O laboratório em ação
 
