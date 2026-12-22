@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(27, buttons(root, "catalog.open").size());
+                assertEquals(28, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -559,6 +559,21 @@ class DesktopSmokeTest {
                 buttons(root,"action.reset").getFirst().fire();
                 assertFocus(root,"bulb.current","2 A");
                 capture(root,"module4-bulb");
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(27).fire();
+                layout(root);
+                assertFocus(root,"network.equivalent","6 Ω");
+                nodes(root,ComboBox.class).get(0).getSelectionModel().select(1);
+                assertFocus(root,"network.equivalent","1.5 Ω");
+                assertFocus(root,"network.totalCurrent","4 A");
+                capture(root,"module4-network");
+                nodes(root,ComboBox.class).get(1).getSelectionModel().select(1);
+                assertFocus(root,"network.totalCurrent","2 A");
+                nodes(root,ComboBox.class).get(0).getSelectionModel().select(0);
+                assertFocus(root,"network.totalCurrent","0 A");
+                buttons(root,"action.reset").getFirst().fire();
+                assertFocus(root,"network.equivalent","6 Ω");
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
