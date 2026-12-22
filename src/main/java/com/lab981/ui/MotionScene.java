@@ -14,8 +14,16 @@ import javafx.scene.paint.Color;
 public final class MotionScene extends Pane {
     public record Position(double x, double y, double vx, double vy, double ax, double ay) {}
     public record Force(String label, double x, double y) {}
+    public record Connection(double x, double y, boolean spring) {}
+    @FunctionalInterface public interface FrameDrawing {
+        void draw(GraphicsContext graphics, double width, double height, double time);
+    }
     public record Body(String asset, String label, DoubleFunction<Position> at, Color color,
-                       DoubleFunction<List<Force>> forces, Double incline) {
+                       DoubleFunction<List<Force>> forces, Double incline, Connection connection) {
+        public Body(String asset, String label, DoubleFunction<Position> at, Color color,
+                    DoubleFunction<List<Force>> forces, Double incline) {
+            this(asset,label,at,color,forces,incline,null);
+        }
         public Body(String asset, String label, DoubleFunction<Position> at, Color color) {
             this(asset, label, at, color, t -> List.of(), null);
         }
@@ -38,6 +46,7 @@ public final class MotionScene extends Pane {
     private boolean topDown;
     private boolean showProjections = true;
     private boolean sharedTrack;
+    private FrameDrawing frameDrawing;
 
     public MotionScene() {
         setMinSize(400, 210);
@@ -57,6 +66,7 @@ public final class MotionScene extends Pane {
     }
 
     public void useSharedTrack() { sharedTrack = true; }
+    public void setFrameDrawing(FrameDrawing drawing) { frameDrawing = drawing; }
 
     public void configure(List<Body> bodies, double duration, boolean plane) {
         this.duration = duration;
@@ -71,6 +81,10 @@ public final class MotionScene extends Pane {
             for (Position position : positions) {
                 xMin = Math.min(xMin, position.x()); xMax = Math.max(xMax, position.x());
                 yMin = Math.min(yMin, position.y()); yMax = Math.max(yMax, position.y());
+            }
+            if (body.connection() != null) {
+                xMin = Math.min(xMin, body.connection().x()); xMax = Math.max(xMax, body.connection().x());
+                yMin = Math.min(yMin, body.connection().y()); yMax = Math.max(yMax, body.connection().y());
             }
             ImageView sprite = new ImageView(Text.image(body.asset()));
             sprite.setPreserveRatio(true);
@@ -183,6 +197,12 @@ public final class MotionScene extends Pane {
     }
 
     private void drawMoving() {
+        if (frameDrawing != null) {
+            GraphicsContext g = annotations.getGraphicsContext2D();
+            g.clearRect(0,0,getWidth(),getHeight());
+            frameDrawing.draw(g,getWidth(),getHeight(),time);
+            return;
+        }
         if (tracks.isEmpty() || getWidth() < 100 || getHeight() < 100) return;
         GraphicsContext g = annotations.getGraphicsContext2D();
         g.clearRect(0, 0, getWidth(), getHeight());
@@ -192,6 +212,17 @@ public final class MotionScene extends Pane {
             double px = x(state.x());
             double py = y(state.y());
             double offset = plane || sharedTrack ? 0 : lane++ * 48;
+            if (track.body().connection() != null) {
+                Connection connection = track.body().connection();
+                double anchorX = x(connection.x()), anchorY = y(connection.y());
+                g.setStroke(Color.web("#536775")); g.setLineWidth(2);
+                if (connection.spring()) {
+                    g.beginPath(); g.moveTo(anchorX, anchorY);
+                    for (int i=1;i<16;i++) g.lineTo(anchorX+(px-anchorX)*i/16,anchorY+(i%2==0?6:-6));
+                    g.lineTo(px,py); g.stroke();
+                } else g.strokeLine(anchorX,anchorY,px,py);
+                g.setFill(Color.web("#536775")); g.fillOval(anchorX-4,anchorY-4,8,8);
+            }
             if (display == TrajectoryDisplay.ANIMATED) {
                 drawTrace(g, track, Samples.prefix(track.path(), duration, time, t -> state), offset);
             }

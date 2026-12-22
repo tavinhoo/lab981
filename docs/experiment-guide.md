@@ -29,6 +29,21 @@ Open activities directly from Explore. The catalog follows prerequisite order.
 
 The dynamic benches retain the existing trajectory preference and analytic time sampling. The ramp uses an infinite straight incline and Coulomb friction (kinetic coefficient cannot exceed static). The collision model uses one instantaneous contact with a one-meter center separation; graph samples approximate the velocity jump between exact model states. The orbital model uses a fixed spherical Earth and circular coplanar paths; the illustrations are schematic. The lever and hydrostatic benches show immediate reference configurations rather than simulate a time history.
 
+## Module 3 study order — Thermal Physics, Waves, and Optics
+
+| Slice | Activities | Try it |
+| --- | --- | --- |
+| 01 — Temperature and calorimetry | Mix the Water | Equal masses of water at 20 and 60 °C reach 40 °C. Compare the thermometer scales and signed heat transfers. |
+| 02 — Heat transfer and phase changes | Heat the Sample | At 209 kJ/kg, the sample is at 0 °C and half melted. Compare rates for conduction, convection, and radiation, then change the bar coefficient and temperature difference. |
+| 03 — Gases and thermodynamics | Move the Piston | Halve the volume at constant temperature to double pressure. Compare P–V paths and each energy ledger. With reservoirs at 600 and 300 K, the reversible engine has 50% efficiency. |
+| 04 — Oscillations | Time the Swing | Set pendulum length from 1 to 4 m to double its period. Scrub the timeline and inspect spring and pendulum energies. |
+| 05 — Waves and sound | Send a Wave | 2 Hz and 3 m give 6 m/s. Set reflection to −1 or +1 for standing waves. Compare the rope shape with the history of its marked point. A wall at 17.15 m gives a 0.1 s echo. |
+| 06 — Reflection and refraction | Aim a Light Ray | At 30° from the normal, indices 1 and 1.5 give about 19.47° refraction. Reverse the indices and increase incidence beyond the critical angle. Compare the virtual image in a plane mirror. |
+| 07 — Mirrors and lenses | Focus the Image | A 10 cm converging lens and object at 20 cm make an inverted real image at 20 cm. Bring the object to the focal plane for parallel emerging rays or closer for a magnified virtual image. Compare all four optical elements. |
+| 08 — Review | Thermal Physics, Waves and Optics Challenge | Answer nine prediction questions with model-based feedback and first-attempt scoring. Reset to repeat. |
+
+The calorimetry model isolates liquid-water samples with constant specific heat. Heating follows idealized ice, liquid and vapor at atmospheric pressure. Gas calculations use absolute temperature and one mole of monatomic ideal gas; ΔU = Q − W where work done by the gas is positive. The reversible engine gives the Carnot efficiency limit. Oscillations are undamped and the pendulum uses the small-angle approximation. The rope has fixed material-point horizontal positions and linear superposition. Sound is represented visually with a pressure sketch and echo delay. Optical benches use geometrical optics, thin lenses and paraxial mirrors; the focal-plane case has parallel rays and no finite image distance.
+
 ## Controls and conventions
 
 - Measurement markers can be dragged or entered precisely. Each static bench has reset and challenge feedback.
@@ -42,12 +57,13 @@ The dynamic benches retain the existing trajectory preference and analytic time 
 
 ## Curriculum references
 
-Both modules use the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the mechanics content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
+The three modules use the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
 
 - [BNCC — Ensino Médio](https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf#page=121)
 - [Paraná state high-school curriculum](https://professor.escoladigital.pr.gov.br/sites/professores/arquivos_restritos/files/documento/2022-11/ensino_medio_curriculo_formacao_geral_basica.pdf#page=175)
+- [Paraná high-school curricular reference — Physics](https://www.educacao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2021-08/referencial_curricular_novoem_11082021.pdf#page=438)
 
-Later modules will address thermal physics, waves, optics and electricity.
+Later modules will address electricity and magnetism.
 
 ## Project structure
 

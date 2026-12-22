@@ -8,6 +8,7 @@ import com.lab981.model.ReviewSession;
 import com.lab981.model.ReviewSession.Question;
 import com.lab981.model.QuizSession;
 import com.lab981.model.MechanicsReviewSession;
+import com.lab981.model.ThermalReviewSession;
 import com.lab981.model.Unit;
 import com.lab981.model.VerticalMotion;
 import com.lab981.model.WalkModel;
@@ -60,10 +61,15 @@ public final class ReviewExperiment {
         return new ReviewExperiment(new MechanicsReviewSession(), "mechanicsReview");
     }
 
+    public static ReviewExperiment thermal() {
+        return new ReviewExperiment(new ThermalReviewSession(), "thermalReview");
+    }
+
     public Node view() {
         object.setFitHeight(84);
         object.setFitWidth(92);
         object.setPreserveRatio(true);
+        object.managedProperty().bind(object.visibleProperty());
         prompt.setStyle("-fx-font-size: 23px;");
         VBox evidence = new VBox(10, object, context, prompt, graph);
         evidence.setPadding(new Insets(24));
@@ -103,6 +109,7 @@ public final class ReviewExperiment {
         context.setText(Text.get(key + ".context"));
         prompt.setText(Text.get(key + ".question"));
         if (question instanceof Question kinematics) {
+            object.setVisible(true);
             background.setImage(Text.image(kinematics == Question.CIRCULAR ? "court-top.png" : "court.png"));
             object.setImage(Text.image(switch (kinematics) {
                 case MEASUREMENT -> "marker-blue.png";
@@ -112,8 +119,14 @@ public final class ReviewExperiment {
             }));
             configureGraph(kinematics);
         } else if (question instanceof MechanicsReviewSession.Question mechanics) {
+            object.setVisible(true);
             background.setImage(Text.image(MechanicsReviewContent.background(mechanics)));
             object.setImage(Text.image(MechanicsReviewContent.asset(mechanics)));
+            graph.setVisible(false);
+        } else if (question instanceof ThermalReviewSession.Question thermal) {
+            background.setImage(Text.image("science-room.png"));
+            object.setVisible(thermal == ThermalReviewSession.Question.PENDULUM);
+            if (object.isVisible()) object.setImage(Text.image("basketball.png"));
             graph.setVisible(false);
         }
         selection.getToggles().clear();
@@ -163,8 +176,12 @@ public final class ReviewExperiment {
         QuizSession.Question question = session.current();
         boolean correct = session.answer((int) selection.getSelectedToggle().getUserData());
         String answer = Text.get(prefix + "." + question.key() + ".option" + question.correctOption());
-        String reason = question instanceof Question kinematics ? explanation(kinematics)
-                : MechanicsReviewContent.explanation((MechanicsReviewSession.Question) question);
+        String reason = switch (question) {
+            case Question kinematics -> explanation(kinematics);
+            case MechanicsReviewSession.Question mechanics -> MechanicsReviewContent.explanation(mechanics);
+            case ThermalReviewSession.Question thermal -> ThermalReviewContent.explanation(thermal);
+            default -> throw new IllegalArgumentException("Unknown review question");
+        };
         feedback.setText(Text.get(correct ? "review.correct" : "review.incorrect", answer, reason));
         score.setText(Text.get("review.score", session.score(), session.size()));
         options.getChildren().forEach(option -> option.setDisable(true));

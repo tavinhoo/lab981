@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.ComboBox;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -24,9 +25,12 @@ public final class StaticWorkbench {
     private final String prefix;
     private final String background;
     private final List<MotionWorkbench.Parameter> parameters;
+    private final List<MotionWorkbench.ChoiceParameter> choiceParameters;
     private final Function<Map<String, Double>, Result> factory;
     private final Map<String, Double> values = new LinkedHashMap<>();
     private final Map<String, Controls.NumberField> fields = new LinkedHashMap<>();
+    private final Map<String, ComboBox<MotionWorkbench.Choice>> choices = new LinkedHashMap<>();
+    private boolean resetting;
     private final Diagram diagram = new Diagram();
     private final VBox highlights = new VBox(6);
     private final VBox details = new VBox(6);
@@ -37,24 +41,34 @@ public final class StaticWorkbench {
 
     public StaticWorkbench(String prefix, String background, List<MotionWorkbench.Parameter> parameters,
                            Function<Map<String, Double>, Result> factory) {
+        this(prefix,background,parameters,List.of(),factory);
+    }
+
+    public StaticWorkbench(String prefix, String background, List<MotionWorkbench.Parameter> parameters,
+                           List<MotionWorkbench.ChoiceParameter> choiceParameters, Function<Map<String, Double>, Result> factory) {
         this.prefix = prefix;
         this.background = background;
         this.parameters = parameters;
+        this.choiceParameters = choiceParameters;
         this.factory = factory;
     }
 
     public Node view() {
         VBox tools = new VBox(12, highlights, ReadingPanel.details("readings.details", details),
                 Controls.label(Text.get("tools.settings"), "section-title"));
+        for (var parameter : choiceParameters) {
+            var choice = new ComboBox<MotionWorkbench.Choice>();
+            choice.getItems().setAll(parameter.choices());
+            choice.setMaxWidth(Double.MAX_VALUE);
+            choice.setOnAction(event -> {
+                if (!resetting && choice.getValue()!=null) update(parameter.key(),choice.getValue().value());
+            });
+            choices.put(parameter.key(),choice);
+            tools.getChildren().addAll(Controls.label(Text.get(parameter.key()),"field-label"),choice);
+        }
         for (var parameter : parameters) {
             var field = new Controls.NumberField(parameter.key(), "action.apply",
-                    BigDecimal.valueOf(parameter.min()), BigDecimal.valueOf(parameter.max()), value -> {
-                var next = new LinkedHashMap<>(values);
-                next.put(parameter.key(), value.doubleValue());
-                Result candidate = factory.apply(Map.copyOf(next));
-                values.put(parameter.key(), value.doubleValue());
-                show(candidate);
-            });
+                    BigDecimal.valueOf(parameter.min()), BigDecimal.valueOf(parameter.max()), value -> update(parameter.key(),value.doubleValue()));
             fields.put(parameter.key(), field);
             tools.getChildren().add(field);
         }
@@ -71,11 +85,26 @@ public final class StaticWorkbench {
 
     private void reset() {
         values.clear();
+        resetting=true;
+        for(var parameter:choiceParameters) {
+            var choice=parameter.choices().getFirst();
+            values.put(parameter.key(),choice.value());
+            choices.get(parameter.key()).setValue(choice);
+        }
+        resetting=false;
         for (var parameter : parameters) {
             values.put(parameter.key(), parameter.initial());
             fields.get(parameter.key()).setValue(BigDecimal.valueOf(parameter.initial()));
         }
         show(factory.apply(Map.copyOf(values)));
+    }
+
+    private void update(String key,double value) {
+        var next = new LinkedHashMap<>(values);
+        next.put(key,value);
+        Result candidate = factory.apply(Map.copyOf(next));
+        values.put(key,value);
+        show(candidate);
     }
 
     private void show(Result next) {
@@ -91,6 +120,7 @@ public final class StaticWorkbench {
         details.getChildren().setAll(table);
         diagram.setResult(next);
         prediction.clear();
+        prediction.setDisable(!Double.isFinite(next.answer()));
         feedback.setText("");
     }
 

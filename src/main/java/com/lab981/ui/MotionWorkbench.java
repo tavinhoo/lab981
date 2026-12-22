@@ -53,7 +53,12 @@ public final class MotionWorkbench {
     }
 
     public record Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
-                      Readouts readings, double answer, String explanation, List<Milestone> milestones) {
+                      Readouts readings, double answer, String explanation, List<Milestone> milestones,
+                      MotionScene.FrameDrawing frameDrawing) {
+        public Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
+                   Readouts readings, double answer, String explanation, List<Milestone> milestones) {
+            this(end,plane,bodies,charts,readings,answer,explanation,milestones,null);
+        }
         public Run(double end, boolean plane, List<MotionScene.Body> bodies, List<MotionGraph.Chart> charts,
                    Readouts readings, double answer, String explanation) {
             this(end, plane, bodies, charts, readings, answer, explanation, List.of());
@@ -260,6 +265,7 @@ public final class MotionWorkbench {
         milestoneBar.setVisible(!run.milestones().isEmpty());
         time.setDisable(run.end() == 0);
         play.setDisable(run.end() == 0);
+        scene.setFrameDrawing(run.frameDrawing());
         scene.configure(run.bodies(), run.end(), run.plane());
         int selected = charts.getSelectionModel().getSelectedIndex();
         charts.getItems().setAll(run.charts());
