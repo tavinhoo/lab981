@@ -19,6 +19,7 @@ import com.lab981.experiments.FloatExperiment;
 import com.lab981.experiments.ElectricChargeExperiment;
 import com.lab981.experiments.BulbExperiment;
 import com.lab981.experiments.CircuitExperiment;
+import com.lab981.experiments.CompassExperiment;
 import com.lab981.experiments.CalorimetryExperiment;
 import com.lab981.experiments.HeatingExperiment;
 import com.lab981.experiments.GasExperiment;
@@ -136,6 +137,7 @@ public final class LabApplication extends Application {
         FlowPane electrical = new FlowPane(18,16,card("charges","science-room.png",() -> open(new ElectricChargeExperiment().view())));
         electrical.getChildren().add(card("bulb","science-room.png",() -> open(new BulbExperiment().view())));
         electrical.getChildren().add(card("network","science-room.png",() -> open(new CircuitExperiment().view())));
+        electrical.getChildren().add(card("magnet","science-room.png",() -> open(new CompassExperiment().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module4"),"section-title"),electrical);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
