@@ -16,6 +16,7 @@ import com.lab981.experiments.ImpulseExperiment;
 import com.lab981.experiments.CollisionExperiment;
 import com.lab981.experiments.GravitationExperiment;
 import com.lab981.experiments.FloatExperiment;
+import com.lab981.experiments.ElectricChargeExperiment;
 import com.lab981.experiments.CalorimetryExperiment;
 import com.lab981.experiments.HeatingExperiment;
 import com.lab981.experiments.GasExperiment;
@@ -130,6 +131,8 @@ public final class LabApplication extends Application {
         thermal.getChildren().add(card("imaging", "science-room.png", () -> open(new ImageExperiment().view())));
         thermal.getChildren().add(card("thermalReview", "science-room.png", () -> open(ReviewExperiment.thermal().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module3"), "section-title"), thermal);
+        FlowPane electrical = new FlowPane(18,16,card("charges","science-room.png",() -> open(new ElectricChargeExperiment().view())));
+        content.getChildren().addAll(Controls.label(Text.get("catalog.module4"),"section-title"),electrical);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
