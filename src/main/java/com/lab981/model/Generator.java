@@ -4,7 +4,8 @@ package com.lab981.model;
 public record Generator(double turns,double field,double area,double frequency) {
     public Generator {
         Motion1D.finite(turns,field,area,frequency);
-        if(turns<10||turns>200||turns!=Math.rint(turns)||field<0||field>.1||area<.005||area>.02||frequency<0||frequency>3)
+        if(turns!=Math.rint(turns))throw new IllegalArgumentException("integer");
+        if(turns<10||turns>200||field<0||field>.1||area<.005||area>.02||frequency<0||frequency>3)
             throw new IllegalArgumentException("range");
     }
     public double angle(double t){return 2*Math.PI*frequency*t;}
@@ -14,7 +15,8 @@ public record Generator(double turns,double field,double area,double frequency) 
     public record Transformer(double primaryTurns,double secondaryTurns,double primaryVoltage,double frequency,boolean ac){
         public Transformer {
             Motion1D.finite(primaryTurns,secondaryTurns,primaryVoltage,frequency);
-            if(primaryTurns<50||primaryTurns>200||secondaryTurns<25||secondaryTurns>100||primaryTurns!=Math.rint(primaryTurns)||secondaryTurns!=Math.rint(secondaryTurns)
+            if(primaryTurns!=Math.rint(primaryTurns)||secondaryTurns!=Math.rint(secondaryTurns))throw new IllegalArgumentException("integer");
+            if(primaryTurns<50||primaryTurns>200||secondaryTurns<25||secondaryTurns>100
                     ||primaryVoltage<0||primaryVoltage>6||frequency<0||frequency>3)throw new IllegalArgumentException("range");
         }
         public double ratio(){return secondaryTurns/primaryTurns;}

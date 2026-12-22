@@ -5,7 +5,8 @@ public record Induction(double initialPosition,double speed,double turns,double 
     public static final double WIDTH=.25;
     public Induction {
         Motion1D.finite(initialPosition,speed,turns,area,angle,peakField,resistance);
-        if(Math.abs(initialPosition)>1||Math.abs(speed)>.5||turns<1||turns>500||turns!=Math.rint(turns)||area<.005||area>.05||angle<0||angle>Math.PI||peakField<0||peakField>.2||resistance<1||resistance>100)
+        if(turns!=Math.rint(turns))throw new IllegalArgumentException("integer");
+        if(Math.abs(initialPosition)>1||Math.abs(speed)>.5||turns<1||turns>500||area<.005||area>.05||angle<0||angle>Math.PI||peakField<0||peakField>.2||resistance<1||resistance>100)
             throw new IllegalArgumentException("range");
     }
     public double position(double t){return initialPosition+speed*t;}

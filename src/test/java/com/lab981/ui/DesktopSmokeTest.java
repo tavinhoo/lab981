@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(31, buttons(root, "catalog.open").size());
+                assertEquals(32, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -558,6 +558,9 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("bulb.openStatus"));
                 buttons(root,"action.reset").getFirst().fire();
                 assertFocus(root,"bulb.current","2 A");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(2),"2");
+                assertLabel(root,Text.get("motion.correct",Text.number(2),Text.get("bulb.reason",Text.number(2))));
                 capture(root,"module4-bulb");
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
@@ -567,6 +570,7 @@ class DesktopSmokeTest {
                 nodes(root,ComboBox.class).get(0).getSelectionModel().select(1);
                 assertFocus(root,"network.equivalent","1.5 Ω");
                 assertFocus(root,"network.totalCurrent","4 A");
+                assertReading(root,"network.energy","240 J");
                 capture(root,"module4-network");
                 nodes(root,ComboBox.class).get(1).getSelectionModel().select(1);
                 assertFocus(root,"network.totalCurrent","2 A");
@@ -593,7 +597,12 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("induction.cw"));
                 nodes(root,Slider.class).getFirst().setValue(3);
                 assertLabel(root,Text.get("induction.ccw"));
+                assertFocus(root,"induction.emf","0.09 V");
                 capture(root,"module4-induction");
+                fields=nodes(root,TextField.class);
+                enter(fields.get(2),"100.5");
+                assertLabel(root,Text.get("error.integer"));
+                assertFocus(root,"induction.emf","0.09 V");
                 nodes(root,ComboBox.class).stream().filter(box->box.getValue() instanceof MotionWorkbench.Choice)
                         .findFirst().orElseThrow().getSelectionModel().select(1);
                 assertFocus(root,"induction.current","0 A");
@@ -606,6 +615,7 @@ class DesktopSmokeTest {
                 layout(root);
                 assertFocus(root,"generator.output","12 V");
                 nodes(root,Slider.class).getFirst().setValue(.25);
+                assertReading(root,"induction.emf","1.256637 V");
                 capture(root,"module4-generator");
                 nodes(root,ComboBox.class).stream().filter(box->box.getValue() instanceof MotionWorkbench.Choice)
                         .findFirst().orElseThrow().getSelectionModel().select(1);
@@ -613,6 +623,23 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("generator.dcStatus"));
                 buttons(root,"action.reset").getFirst().fire();
                 assertFocus(root,"generator.output","12 V");
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(31).fire();
+                layout(root);
+                assertLabel(root,Text.get("electricReview.title"));
+                for(var question:com.lab981.model.ElectromagnetismReviewSession.Question.values()){
+                    int option=question==com.lab981.model.ElectromagnetismReviewSession.Question.COULOMB?0:question.correctOption();
+                    nodes(root,RadioButton.class).get(option).fire();
+                    buttons(root,"action.check").getFirst().fire();
+                    if(question==com.lab981.model.ElectromagnetismReviewSession.Question.PARALLEL)capture(root,"module4-review");
+                    buttons(root,question==com.lab981.model.ElectromagnetismReviewSession.Question.TRANSFORMER?"review.finish":"review.next").getFirst().fire();
+                    layout(root);
+                }
+                assertLabel(root,Text.get("review.completed"));
+                assertLabel(root,Text.get("review.score",8,9));
+                buttons(root,"action.reset").getFirst().fire();
+                assertLabel(root,Text.get("review.score",0,9));
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {

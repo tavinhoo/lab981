@@ -142,6 +142,7 @@ public final class LabApplication extends Application {
         electrical.getChildren().add(card("magnet","science-room.png",() -> open(new CompassExperiment().view())));
         electrical.getChildren().add(card("induction","science-room.png",() -> open(new InductionExperiment().view())));
         electrical.getChildren().add(card("generator","science-room.png",() -> open(new GeneratorExperiment().view())));
+        electrical.getChildren().add(card("electricReview","science-room.png",() -> open(ReviewExperiment.electromagnetism().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module4"),"section-title"),electrical);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);

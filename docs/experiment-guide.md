@@ -44,6 +44,20 @@ The dynamic benches retain the existing trajectory preference and analytic time 
 
 The calorimetry model isolates liquid-water samples with constant specific heat. Heating follows idealized ice, liquid and vapor at atmospheric pressure. Gas calculations use absolute temperature and one mole of monatomic ideal gas; ΔU = Q − W where work done by the gas is positive. The reversible engine gives the Carnot efficiency limit. Oscillations are undamped and the pendulum uses the small-angle approximation. The rope has fixed material-point horizontal positions and linear superposition. Sound is represented visually with a pressure sketch and echo delay. Optical benches use geometrical optics, thin lenses and paraxial mirrors; the focal-plane case has parallel rays and no finite image distance.
 
+## Module 4 study order — Electricity and Magnetism
+
+| Slice | Activities | Try it |
+| --- | --- | --- |
+| 01 — Charges and fields | Move the Charges | Double the default charge separation from 0.4 to 0.8 m to quarter the force. Reverse the test charge and compare field versus force; inspect potential difference to the reference point. |
+| 02 — Voltage, current and resistance | Light the Bulb | A 6 V source and 3 Ω load give 2 A and 12 W. Open the switch and compare load and switch voltage. |
+| 03 — Series, parallel and power | Build the Circuit | Two 3 Ω loads give 6 Ω in series and 1.5 Ω in parallel. Open switch B in parallel to leave A conducting; in series the loop stops conducting. Compare power and energy over a selected duration. |
+| 04 — Magnetic fields | Move the Compass | Reverse the dipole moment or straight-wire current. Set the velocity angle to 0° for zero magnetic force; reverse the test charge to reverse force. |
+| 05 — Electromagnetic induction | Move the Magnet | Play the magnet passage and compare the flux maximum with zero emf; reverse motion to reverse emf at the same position. Open the loop to compare induced emf and zero current. |
+| 06 — Generators and transformers | Turn the Generator | Double rotation frequency to double peak emf. With 50 primary and 100 secondary turns, 6 V RMS AC gives 12 V RMS; steady DC gives zero sustained secondary voltage. |
+| 07 — Review | Electromagnetism Challenge | Answer nine model-based prediction questions, check feedback, advance and reset. |
+
+Electrostatics uses point sources in vacuum with a minimum separation 0.1 m and potential zero at infinity. The probe is on their perpendicular bisector; voltage compares its potential with a reference point at y = 1 m. DC benches use ideal switches, wires and positive resistors, with constrained series/parallel layouts. Bulb glow is illustrative. Magnetic fields use an ideal dipole and long wire; arrows show direction and readings provide magnitudes. The induction coil uses a Gaussian axial magnetic field uniform over the coil area and a resistive loop without self-inductance. The generator rotates an unloaded coil in a uniform field; the separately supplied ideal transformer compares sinusoidal AC and steady DC after transients. All components are virtual.
+
 ## Controls and conventions
 
 - Measurement markers can be dragged or entered precisely. Each static bench has reset and challenge feedback.
@@ -57,13 +71,14 @@ The calorimetry model isolates liquid-water samples with constant specific heat.
 
 ## Curriculum references
 
-The three modules use the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
+The four modules use the inquiry and evidence-oriented learning approach in BNCC skill EM13CNT301 and the content coverage of the Paraná high-school physics curriculum. The sequence above is Lab 981's teaching plan.
 
 - [BNCC — Ensino Médio](https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf#page=121)
 - [Paraná state high-school curriculum](https://professor.escoladigital.pr.gov.br/sites/professores/arquivos_restritos/files/documento/2022-11/ensino_medio_curriculo_formacao_geral_basica.pdf#page=175)
 - [Paraná high-school curricular reference — Physics](https://www.educacao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2021-08/referencial_curricular_novoem_11082021.pdf#page=438)
+- [Paraná high-school curricular reference — Electromagnetism](https://www.educacao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2021-08/referencial_curricular_novoem_11082021.pdf#page=445)
 
-Later modules will address electricity and magnetism.
+The next module will address introductory modern physics.
 
 ## Project structure
 
