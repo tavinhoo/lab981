@@ -92,6 +92,8 @@ public final class MotionWorkbench {
     private TrajectoryDisplay display = TrajectoryDisplay.selected();
     private boolean playing;
     private double playbackRate = 1;
+    private Node guidedActivity;
+    private Runnable resetGuidedActivity = () -> {};
     private long previous;
     private final AnimationTimer timer = new AnimationTimer() {
         @Override public void handle(long now) {
@@ -137,6 +139,12 @@ public final class MotionWorkbench {
         return this;
     }
 
+    public MotionWorkbench withGuidedActivity(Node activity, Runnable resetActivity) {
+        guidedActivity = activity;
+        resetGuidedActivity = resetActivity;
+        return this;
+    }
+
     public Node view() {
         detailPane.expandedProperty().addListener((obs, before, expanded) -> {
             if (expanded) updateReadings(detailLabels, time.getValue());
@@ -176,7 +184,9 @@ public final class MotionWorkbench {
             fields.put(parameter.key(), field);
             tools.getChildren().add(field);
         }
-        tools.getChildren().addAll(Controls.button("action.reset", "secondary", this::reset),
+        tools.getChildren().add(Controls.button("action.reset", "secondary", this::reset));
+        if (guidedActivity != null) tools.getChildren().add(guidedActivity);
+        tools.getChildren().addAll(
                 Controls.label(Text.get("tools.predict"), "section-title"),
                 Controls.label(Text.get(prefix + ".challenge"), "challenge"), prediction, feedback,
                 Controls.label(Text.get("tools.explain"), "section-title"),
@@ -249,6 +259,7 @@ public final class MotionWorkbench {
         configure(factory.apply(Map.copyOf(values)));
         prediction.clear();
         feedback.setText("");
+        resetGuidedActivity.run();
     }
 
     private void configure(Run next) {
