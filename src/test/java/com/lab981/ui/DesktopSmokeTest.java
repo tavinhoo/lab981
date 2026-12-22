@@ -48,7 +48,7 @@ class DesktopSmokeTest {
                 Parent root = stage.getScene().getRoot();
                 layout(root);
                 assertLabel(root, Text.get("catalog.title"));
-                assertEquals(30, buttons(root, "catalog.open").size());
+                assertEquals(31, buttons(root, "catalog.open").size());
                 verifyLanguageSelection(root);
                 layout(root);
                 capture(root, "catalog");
@@ -600,6 +600,19 @@ class DesktopSmokeTest {
                 assertLabel(root,Text.get("induction.openStatus"));
                 buttons(root,"action.reset").getFirst().fire();
                 assertLabel(root,Text.get("induction.cw"));
+                buttons(root,"nav.catalog").getFirst().fire();
+                layout(root);
+                buttons(root,"catalog.open").get(30).fire();
+                layout(root);
+                assertFocus(root,"generator.output","12 V");
+                nodes(root,Slider.class).getFirst().setValue(.25);
+                capture(root,"module4-generator");
+                nodes(root,ComboBox.class).stream().filter(box->box.getValue() instanceof MotionWorkbench.Choice)
+                        .findFirst().orElseThrow().getSelectionModel().select(1);
+                assertFocus(root,"generator.output","0 V");
+                assertLabel(root,Text.get("generator.dcStatus"));
+                buttons(root,"action.reset").getFirst().fire();
+                assertFocus(root,"generator.output","12 V");
                 buttons(root,"nav.catalog").getFirst().fire();
                 layout(root);
             } finally {
