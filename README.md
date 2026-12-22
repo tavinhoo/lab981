@@ -43,6 +43,10 @@ mvn javafx:run
 
 O Maven baixa as dependências na primeira execução. Depois disso, use `mvn -o javafx:run` para executar o app e as ilustrações offline. O idioma padrão é português do Brasil. Use **Idioma / Language** no catálogo para alternar para inglês.
 
+## Licença
+
+O Lab 981 é disponibilizado sob a [licença MIT](LICENSE).
+
 ## Como contribuir
 
 Contribuições são bem-vindas, incluindo correções, traduções, ajustes de acessibilidade, novas bancadas e melhorias nas explicações. Para sugerir uma ideia ou relatar um problema, [abra uma issue](https://github.com/tavinhoo/lab981/issues/new). Para enviar uma mudança, abra um pull request com o contexto e os passos para testar. Em mudanças visuais, uma captura ajuda na revisão.

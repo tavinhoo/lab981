@@ -43,6 +43,10 @@ mvn javafx:run
 
 Maven downloads dependencies on the first run. Once cached, use `mvn -o javafx:run` to run the app and its illustrations offline. Brazilian Portuguese is the default language. Use **Idioma / Language** in the catalog to switch to English.
 
+## License
+
+Lab 981 is available under the [MIT License](LICENSE).
+
 ## Contributing
 
 Contributions are welcome, including bug fixes, translations, accessibility improvements, new experiments, and clearer explanations. To suggest an idea or report a problem, [open an issue](https://github.com/tavinhoo/lab981/issues/new). To propose a change, open a pull request with some context and steps to verify it. Include a screenshot for visual changes when possible.
