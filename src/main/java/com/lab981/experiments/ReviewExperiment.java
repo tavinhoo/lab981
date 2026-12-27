@@ -10,6 +10,7 @@ import com.lab981.model.QuizSession;
 import com.lab981.model.MechanicsReviewSession;
 import com.lab981.model.ThermalReviewSession;
 import com.lab981.model.ElectromagnetismReviewSession;
+import com.lab981.model.ModernReviewSession;
 import com.lab981.model.Unit;
 import com.lab981.model.VerticalMotion;
 import com.lab981.model.WalkModel;
@@ -68,6 +69,10 @@ public final class ReviewExperiment {
 
     public static ReviewExperiment electromagnetism() {
         return new ReviewExperiment(new ElectromagnetismReviewSession(), "electricReview");
+    }
+
+    public static ReviewExperiment modern() {
+        return new ReviewExperiment(new ModernReviewSession(), "modernReview");
     }
 
     public Node view() {
@@ -133,7 +138,7 @@ public final class ReviewExperiment {
             object.setVisible(thermal == ThermalReviewSession.Question.PENDULUM);
             if (object.isVisible()) object.setImage(Text.image("basketball.png"));
             graph.setVisible(false);
-        } else if (question instanceof ElectromagnetismReviewSession.Question) {
+        } else if (question instanceof ElectromagnetismReviewSession.Question || question instanceof ModernReviewSession.Question) {
             background.setImage(Text.image("science-room.png"));
             object.setVisible(false);
             graph.setVisible(false);
@@ -190,6 +195,7 @@ public final class ReviewExperiment {
             case MechanicsReviewSession.Question mechanics -> MechanicsReviewContent.explanation(mechanics);
             case ThermalReviewSession.Question thermal -> ThermalReviewContent.explanation(thermal);
             case ElectromagnetismReviewSession.Question electric -> ElectromagnetismReviewContent.explanation(electric);
+            case ModernReviewSession.Question modern -> ModernReviewContent.explanation(modern);
             default -> throw new IllegalArgumentException("Unknown review question");
         };
         feedback.setText(Text.get(correct ? "review.correct" : "review.incorrect", answer, reason));
