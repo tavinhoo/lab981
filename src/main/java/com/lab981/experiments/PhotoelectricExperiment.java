@@ -5,6 +5,7 @@ import com.lab981.ui.Controls;
 import com.lab981.ui.MotionGraph;
 import com.lab981.ui.MotionWorkbench;
 import com.lab981.ui.Text;
+import com.lab981.ui.SpectralColor;
 import javafx.scene.Node;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
@@ -54,7 +55,7 @@ public final class PhotoelectricExperiment {
         panel(g,w,h);double lamp=.17*w,plate=.55*w,collector=.84*w,y=.47*h;
         double nm=m.wavelength()*1e9;
         String band=Text.get(nm<380?"photoelectric.uv":nm>780?"photoelectric.ir":"photoelectric.visible");
-        Color light=nm<380?Color.web("#7953a1"):nm>780?Color.web("#ad654f"):Color.hsb(Math.max(0,Math.min(270,(780-nm)*270/400)),.75,.90);
+        Color light=SpectralColor.at(nm);
         g.setFill(Color.web("#536775"));g.fillRoundRect(lamp-22,y-36,44,72,8,8);
         g.setFill(m.irradiance()>0?light:Color.web("#9ba5ab"));g.fillRoundRect(lamp+12,y-28,14,56,5,5);
         g.setFill(Color.web("#9aabb7"));g.fillRoundRect(plate-8,y-.20*h,16,.40*h,6,6);
