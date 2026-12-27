@@ -22,6 +22,7 @@ import com.lab981.experiments.CircuitExperiment;
 import com.lab981.experiments.CompassExperiment;
 import com.lab981.experiments.InductionExperiment;
 import com.lab981.experiments.GeneratorExperiment;
+import com.lab981.experiments.PhotoelectricExperiment;
 import com.lab981.experiments.CalorimetryExperiment;
 import com.lab981.experiments.HeatingExperiment;
 import com.lab981.experiments.GasExperiment;
@@ -144,6 +145,8 @@ public final class LabApplication extends Application {
         electrical.getChildren().add(card("generator","science-room.png",() -> open(new GeneratorExperiment().view())));
         electrical.getChildren().add(card("electricReview","science-room.png",() -> open(ReviewExperiment.electromagnetism().view())));
         content.getChildren().addAll(Controls.label(Text.get("catalog.module4"),"section-title"),electrical);
+        FlowPane modern = new FlowPane(18,16,card("photoelectric","science-room.png",() -> open(new PhotoelectricExperiment().view())));
+        content.getChildren().addAll(Controls.label(Text.get("catalog.module5"),"section-title"),modern);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("catalog-scroll");
