@@ -1,0 +1,37 @@
+name: Windows beta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
+      - name: Build and exercise the app image
+        shell: pwsh
+        run: ./packaging/windows/build.ps1 -UiSmoke
+      - name: Check checksum, install, Start menu shortcut, desktop launch and uninstall
+        shell: pwsh
+        run: ./packaging/windows/test-msi.ps1 -Msi (Get-Item target/windows-beta/*.msi).FullName
+      - name: Upload verified unsigned pilot files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lab-981-0.1.0-beta.1-windows-x64
+          path: |
+            target/windows-beta/*.msi
+            target/windows-beta/*.msi.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

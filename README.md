@@ -32,7 +32,15 @@ Os cinco módulos terminam com uma revisão interativa. O [guia de experimentos]
 
 [Veja mais capturas das bancadas](docs/visual-evidence)
 
-## Como executar
+## Instalação para estudantes · Windows x64
+
+A primeira beta está em validação. O instalador será distribuído aos participantes do piloto pela equipe do projeto. Ainda não há download público da beta.
+
+1. Obtenha o arquivo `Lab-981-0.1.0-beta.1-windows-x64.msi` e o arquivo `.msi.sha256` correspondente. [Confira a soma SHA-256](docs/windows-beta.md#verify-the-download) antes de instalar. A beta **não tem assinatura digital** e o Windows pode exibir um aviso de editor desconhecido.
+2. Abra o MSI e siga as instruções com sua conta do Windows. O instalador inclui o Java e o JavaFX. Você pode usar os cinco módulos offline, sem instalar Java ou Maven separadamente.
+3. Abra **Iniciar → Lab 981 → Lab 981**. Use **Idioma / Language** no catálogo para alternar entre português e inglês. Para remover o app, acesse **Configurações → Aplicativos → Aplicativos instalados → Lab 981 → Desinstalar**.
+
+## Execução para colaboradores
 
 **Requisitos:** JDK 21 e Maven 3.9 ou superior. O primeiro alvo desktop é Windows. Configure `JAVA_HOME` com o JDK e inclua a pasta `bin` no `PATH`.
 
@@ -43,6 +51,10 @@ mvn javafx:run
 ```
 
 O Maven baixa as dependências na primeira execução. Depois disso, use `mvn -o javafx:run` para executar o app e as ilustrações offline. O idioma padrão é português do Brasil. Use **Idioma / Language** no catálogo para alternar para inglês.
+
+### Gerar a beta no Windows
+
+Com PowerShell 7.2+, Windows x64 e o JDK 21 configurado, execute `./packaging/windows/build.ps1 -UiSmoke` na raiz. O MSI e a soma ficam em `target/windows-beta/`. Para obter o artefato do GitHub Actions quando o workflow estiver disponível na branch padrão, execute **Actions → Windows beta → Run workflow** e baixe **Lab-981-0.1.0-beta.1-windows-x64** na execução aprovada. Consulte o [guia de empacotamento e validação](docs/windows-beta.md).
 
 ## Licença
 
