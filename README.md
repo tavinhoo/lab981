@@ -56,6 +56,10 @@ O Maven baixa as dependências na primeira execução. Depois disso, use `mvn -o
 
 Com PowerShell 7.2+, Windows x64 e o JDK 21 configurado, execute `./packaging/windows/build.ps1 -UiSmoke` na raiz. O MSI e a soma ficam em `target/windows-beta/`. Para obter o artefato do GitHub Actions quando o workflow estiver disponível na branch padrão, execute **Actions → Windows beta → Run workflow** e baixe **Lab-981-0.1.0-beta.1-windows-x64** na execução aprovada. Consulte o [guia de empacotamento e validação](docs/windows-beta.md).
 
+### Piloto opcional de indução em 3D
+
+Em **Mova o ímã**, use **Abrir vista 3D** para observar a bobina pela normal positiva e comparar o sentido da corrente com o gráfico. O [guia do piloto para Windows x64](docs/induction-3d.md) inclui a preparação do visualizador, capturas e medições. A bancada 2D funciona sozinha.
+
 ## Licença
 
 O Lab 981 é disponibilizado sob a [licença MIT](LICENSE).
