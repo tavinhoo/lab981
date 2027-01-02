@@ -595,10 +595,39 @@ class DesktopSmokeTest {
                 buttons(root,"catalog.open").get(29).fire();
                 layout(root);
                 assertLabel(root,Text.get("induction.cw"));
+                if (Boolean.getBoolean("lab981.pilot")) {
+                    var openViewer = buttons(root,"pilot.open").getFirst();
+                    String previous = System.setProperty("lab981.inductionViewer", temporary.resolve("missing.exe").toString());
+                    try {
+                        openViewer.fire();
+                        for (int i=0; i<50 && openViewer.isDisabled(); i++) waitForViewer(100);
+                        assertLabel(root,Text.get("pilot.unavailable"));
+                        assertLabel(root,Text.get("induction.cw"));
+                    } finally {
+                        if (previous == null) System.clearProperty("lab981.inductionViewer");
+                        else System.setProperty("lab981.inductionViewer", previous);
+                    }
+                    System.out.println("pilot baseline " + ProcessHandle.current().pid());
+                    waitForViewer(1200);
+                    long start = System.nanoTime();
+                    openViewer.fire();
+                    for (int attempt=0; attempt<150 && !viewerReady(root); attempt++) waitForViewer(100);
+                    assertLabel(root,Text.get("pilot.ready"));
+                    System.out.println("pilot ready ms " + (System.nanoTime()-start)/1_000_000);
+                    waitForViewer(1600);
+                    assertLabel(root, Text.get("induction.cw"));
+                    buttons(root,"motion.play").getFirst().fire();
+                    waitForViewer(1900);
+                    buttons(root,"motion.pause").getFirst().fire();
+                    nodes(root,Slider.class).getFirst().setValue(1);
+                    waitForViewer(300);
+                    assertLabel(root, Text.get("induction.cw"));
+                }
                 nodes(root,Slider.class).getFirst().setValue(3);
                 assertLabel(root,Text.get("induction.ccw"));
                 assertFocus(root,"induction.emf","0.09 V");
                 capture(root,"module4-induction");
+                if (Boolean.getBoolean("lab981.pilot")) waitForViewer(2500);
                 fields=nodes(root,TextField.class);
                 enter(fields.get(2),"100.5");
                 assertLabel(root,Text.get("error.integer"));
@@ -607,6 +636,19 @@ class DesktopSmokeTest {
                         .findFirst().orElseThrow().getSelectionModel().select(1);
                 assertFocus(root,"induction.current","0 A");
                 assertLabel(root,Text.get("induction.openStatus"));
+                if (Boolean.getBoolean("lab981.pilot")) {
+                    waitForViewer(500);
+                    var child = ProcessHandle.current().children()
+                            .filter(p -> p.info().command().orElse("").endsWith("Lab981Induction.exe"))
+                            .findFirst().orElseThrow();
+                    child.destroyForcibly();
+                    var reopen = buttons(root,"pilot.open").getFirst();
+                    for (int i=0; i<50 && reopen.isDisabled(); i++) waitForViewer(100);
+                    assertFalse(reopen.isDisabled());
+                    reopen.fire();
+                    for (int i=0; i<150 && !viewerReady(root); i++) waitForViewer(100);
+                    assertLabel(root,Text.get("pilot.ready"));
+                }
                 buttons(root,"action.reset").getFirst().fire();
                 assertLabel(root,Text.get("induction.cw"));
                 buttons(root,"nav.catalog").getFirst().fire();
@@ -749,11 +791,22 @@ class DesktopSmokeTest {
         });
         Platform.runLater(check);
         try {
-            check.get(30, TimeUnit.SECONDS);
+            check.get(Boolean.getBoolean("lab981.pilot") ? 80 : 30, TimeUnit.SECONDS);
             checkPlayback();
         } finally {
             Platform.exit();
         }
+    }
+
+    private static boolean viewerReady(Parent root) {
+        return nodes(root, Label.class).stream().anyMatch(label -> Text.get("pilot.ready").equals(label.getText()));
+    }
+
+    private static void waitForViewer(int millis) {
+        var delay = new javafx.animation.PauseTransition(javafx.util.Duration.millis(millis));
+        delay.setOnFinished(event -> Platform.exitNestedEventLoop(delay, null));
+        delay.play();
+        Platform.enterNestedEventLoop(delay);
     }
 
     private static void checkPlayback() throws Exception {

@@ -17,16 +17,19 @@ public final class InductionExperiment {
             new Parameter("induction.speed",.2,-.5,.5),new Parameter("induction.turns",100,1,500),new Parameter("induction.area",.02,.005,.05),
             new Parameter("induction.angle",0,0,180),new Parameter("induction.field",.1,0,.2),new Parameter("bulb.resistance",10,1,100),
             new Parameter("motion.duration",4,0,10)),List.of(new ChoiceParameter("induction.loop",List.of(new Choice("bulb.closed",1),new Choice("bulb.open",0)))),this::run)
-            .withTopDownBackdrop("science-room.png").view();}
+            .withCompanion(new InductionCompanion()).withTopDownBackdrop("science-room.png").view();}
+    static Induction model(Map<String,Double> p){
+        return new Induction(p.get("induction.position"),p.get("induction.speed"),p.get("induction.turns"),p.get("induction.area"),Math.toRadians(p.get("induction.angle")),p.get("induction.field"),p.get("bulb.resistance"),p.get("induction.loop")==1);
+    }
     private Run run(Map<String,Double> p){
-        var m=new Induction(p.get("induction.position"),p.get("induction.speed"),p.get("induction.turns"),p.get("induction.area"),Math.toRadians(p.get("induction.angle")),p.get("induction.field"),p.get("bulb.resistance"),p.get("induction.loop")==1);
+        var m=model(p);
         double end=p.get("motion.duration");
         return new Run(end,true,List.of(),List.of(new MotionGraph.Chart(Text.get("induction.fluxChart"),List.of(series("induction.flux",t->m.flux(t)*1000,BLUE))),
                 new MotionGraph.Chart(Text.get("induction.emfChart"),List.of(series("induction.emf",m::emf,ORANGE))),
                 new MotionGraph.Chart(Text.get("induction.currentChart"),List.of(series("induction.current",m::current,GREEN)))),
                 new Readouts(List.of(reading("induction.flux",t->m.flux(t)*1000,"mWb"),reading("induction.emf",m::emf,"V"),reading("induction.current",m::current,"A")),
                         List.of(new ReadingGroup("readings.instant",List.of(reading("induction.position",m::position,"m"),reading("induction.linkage",t->m.turns()*m.flux(t),"Wb·turn")))),
-                        t->Text.get(!m.closed()?"induction.openStatus":Math.abs(m.current(t))<1e-12?"induction.zero":m.current(t)>0?"induction.ccw":"induction.cw")),
+                        t->Text.get(InductionFrame.status(m,t))),
                 m.emf(0),Text.get("induction.reason",Text.number(m.emf(0))),List.of(),(g,w,h,t)->draw(g,w,h,t,end,m));
     }
     private static void draw(GraphicsContext g,double w,double h,double t,double end,Induction m){
@@ -42,7 +45,7 @@ public final class InductionExperiment {
         label(g,Text.get("induction.magnet"),x-25,y+35);label(g,Text.get("induction.coil"),center+35,y-.18*h);
         label(g,Text.get("induction.positionLabel",Text.summaryNumber(m.position(t))),.12*w,.16*h);
         label(g,Text.get("induction.directionLabel"),.12*w,.70*h);
-        label(g,Text.get(!m.closed()?"induction.openStatus":Math.abs(m.current(t))<1e-12?"induction.zero":m.current(t)>0?"induction.ccw":"induction.cw"),.12*w,.76*h);
+        label(g,Text.get(InductionFrame.status(m,t)),.12*w,.76*h);
         switchSymbol(g,.72*w,.77*h,.83*w,.77*h,m.closed());
     }
 }
