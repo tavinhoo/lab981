@@ -1,0 +1,16 @@
+config_version=5
+
+[application]
+config/name="Lab 981 Induction"
+run/main_scene="res://main.tscn"
+run/max_fps=60
+
+[display]
+window/size/viewport_width=900
+window/size/viewport_height=600
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035,0.105,0.14,1)
+anti_aliasing/quality/msaa_3d=1

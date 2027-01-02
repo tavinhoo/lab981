@@ -93,6 +93,18 @@ public final class MotionWorkbench {
     private boolean playing;
     private double playbackRate = 1;
     private Node guidedActivity;
+    public interface Companion {
+        Node toolbar(java.util.function.BiPredicate<String, Double> edit);
+        void render(Map<String, Double> settings, double selected, boolean playing);
+        void close();
+    }
+
+    private Companion companion;
+
+    public MotionWorkbench withCompanion(Companion companion) {
+        this.companion = companion;
+        return this;
+    }
     private Runnable resetGuidedActivity = () -> {};
     private long previous;
     private final AnimationTimer timer = new AnimationTimer() {
@@ -213,6 +225,22 @@ public final class MotionWorkbench {
         HBox.setHgrow(time, Priority.ALWAYS);
         milestoneBar.managedProperty().bind(milestoneBar.visibleProperty());
         VBox work = new VBox(8, scene, playback, milestoneBar, charts, graph);
+        if (companion != null) {
+            work.getChildren().addFirst(companion.toolbar(this::editAtStart));
+            javafx.event.EventHandler<javafx.stage.WindowEvent> close = event -> {
+                pause();
+                companion.close();
+            };
+            work.sceneProperty().addListener((obs, before, after) -> {
+                if (before != null) {
+                    if (before.getWindow() != null) before.getWindow().removeEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, close);
+                    companion.close();
+                }
+                if (after != null && after.getWindow() != null) {
+                    after.getWindow().addEventHandler(javafx.stage.WindowEvent.WINDOW_HIDDEN, close);
+                }
+            });
+        }
         VBox.setVgrow(scene, Priority.ALWAYS);
         work.sceneProperty().addListener((obs, oldScene, newScene) -> { if (newScene == null) pause(); });
         reset();
@@ -224,6 +252,18 @@ public final class MotionWorkbench {
         workspace.setPrefWidth(760);
         workspace.getStyleClass().add("motion-workspace");
         return new Bench(prefix, workspace, tools);
+    }
+
+    private boolean editAtStart(String key, double value) {
+        if (playing || time.getValue() != 0 || !Double.isFinite(value)) return false;
+        for (Parameter parameter : parameters) {
+            if (parameter.key().equals(key) && value >= parameter.min() && value <= parameter.max()) {
+                update(key, value);
+                fields.get(key).setValue(BigDecimal.valueOf(value));
+                return true;
+            }
+        }
+        return false;
     }
 
     private void update(String key, double value) {
@@ -294,6 +334,11 @@ public final class MotionWorkbench {
         if (detailPane.isExpanded()) updateReadings(detailLabels, selected);
         scene.setTime(selected);
         graph.setTime(selected);
+        notifyCompanion();
+    }
+
+    private void notifyCompanion() {
+        if (companion != null && run != null) companion.render(Map.copyOf(values), time.getValue(), playing);
     }
 
     private void configureReadings(Readouts readouts) {
@@ -348,6 +393,7 @@ public final class MotionWorkbench {
         if (time.getValue() >= run.end()) time.setValue(0);
         previous = 0;
         playing = true;
+        notifyCompanion();
         play.setText(Text.get("motion.pause"));
         timer.start();
     }
@@ -355,6 +401,7 @@ public final class MotionWorkbench {
     private void pause() {
         timer.stop();
         playing = false;
+        notifyCompanion();
         previous = 0;
         play.setText(Text.get("motion.play"));
     }

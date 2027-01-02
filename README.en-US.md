@@ -56,6 +56,10 @@ Maven downloads dependencies on the first run. Once cached, use `mvn -o javafx:r
 
 With PowerShell 7.2+, Windows x64 and JDK 21 configured, run `./packaging/windows/build.ps1 -UiSmoke` from the root. Find the MSI and checksum in `target/windows-beta/`. Once the workflow is available on the default branch, use **Actions → Windows beta → Run workflow** and download **Lab-981-0.1.0-beta.1-windows-x64** from the approved run. See the [packaging and validation guide](docs/windows-beta.md).
 
+### Optional 3D induction pilot
+
+In **Move the Magnet**, select **Open 3D view** to look along the positive coil normal and compare current direction with the chart. The [Windows x64 pilot guide](docs/induction-3d.md) includes setup, screenshots and measurements. The 2D bench also runs on its own.
+
 ## License
 
 Lab 981 is available under the [MIT License](LICENSE).

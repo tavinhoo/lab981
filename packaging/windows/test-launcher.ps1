@@ -1,7 +1,7 @@
 #Requires -Version 7.2
-param([Parameter(Mandatory)][string]$Image)
+param([Parameter(Mandatory)][string]$Image, [string]$Launcher = 'Lab 981')
 $ErrorActionPreference = 'Stop'
-$exe = (Resolve-Path "$Image/Lab 981.exe").Path
+$exe = (Resolve-Path "$Image/$Launcher.exe").Path
 foreach ($file in 'runtime/bin/server/jvm.dll','runtime/bin/javafx/glass.dll','runtime/bin/javafx/prism_sw.dll',
         'runtime/legal/java.base/LICENSE','runtime/legal/javafx.graphics/LICENSE','app/LICENSE.txt','app/lab981.jar') {
     if (!(Test-Path "$Image/$file")) { throw "Missing $file" }
@@ -13,7 +13,7 @@ foreach ($key in 'JAVA_HOME','JDK_HOME','MAVEN_HOME','M2_HOME','CLASSPATH','JAVA
     $start.Environment.Remove($key) | Out-Null
 }
 $start.Environment['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"
-$existing = @(Get-Process -Name 'Lab 981' -ErrorAction SilentlyContinue | ForEach-Object Id)
+$existing = @(Get-Process -Name $Launcher -ErrorAction SilentlyContinue | ForEach-Object Id)
 $app = [Diagnostics.Process]::Start($start)
 $window = $null
 try {
@@ -23,7 +23,7 @@ try {
         $app.Refresh()
         if ($app.HasExited) { throw "Launcher exited: $($app.ExitCode)" }
         # jpackage can spawn a second process for the actual JVM window.
-        $window = Get-Process -Name 'Lab 981' -ErrorAction SilentlyContinue |
+        $window = Get-Process -Name $Launcher -ErrorAction SilentlyContinue |
             Where-Object { $_.Id -notin $existing -and $_.Path -eq $exe -and $_.MainWindowTitle -eq 'Lab 981' } |
             Select-Object -First 1
         if ($window -and $window.Responding) {
